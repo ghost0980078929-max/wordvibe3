@@ -15,7 +15,6 @@
     --primary: #4f46e5;
     --primary-light: #eef2ff;
     --success: #10b981;
-    --danger: #ef4444;
     --radius: 16px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -300,17 +299,17 @@
 
   <section id="sec-import" class="section">
     <div class="card">
-      <div class="card-title">📷 多張圖片批次轉單字卡（AI 辨識）</div>
+      <div class="card-title">📷 多張圖片批次轉單字卡（gemini-3.5-flash-lite）</div>
       <div id="apiKeyNotice" class="helper-banner">
-        💡 尚未設定 Gemini API Key。設定後即可一次勾選多張單字照片辨識；未設定前仍可使用下方「文字匯入」。
-        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入金鑰</button>
+        💡 尚未設定 Gemini API Key。設定後即可一次選擇多張單字表照片辨識；未設定前仍可使用下方「格式文字匯入」。
+        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入 API Key</button>
       </div>
-      <label for="imageInput">一次選擇多張單字表、課本頁面照片（建議每次 3～6 張）</label>
+      <label for="imageInput">選擇或拍攝多張單字表、課本頁面照片（可複選）</label>
       <input type="file" id="imageInput" accept="image/*" multiple style="margin-bottom:6px;" />
       <div id="selectedImagesInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">尚未選擇圖片</div>
       <label for="imgCategoryInput">匯入分類名稱</label>
       <input type="text" id="imgCategoryInput" value="我的拍照單字" />
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ 批次 AI 辨識並建立單字卡</button>
+      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ AI 批次辨識圖片並建立單字卡</button>
       <div id="ocrStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
     </div>
 
@@ -413,14 +412,14 @@ break away from - phr. 擺脫"></textarea>
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal-sheet">
     <div class="card-title">
-      <span>⚙️ AI 功能設定（Gemini 3.5 Flash-Lite）</span>
+      <span>⚙️ AI 功能設定（gemini-3.5-flash-lite）</span>
       <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），使用 <b>gemini-3.5-flash-lite</b> 與 Interactions API 進行多圖辨識與歌曲連讀解析。
+      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），搭配 <code>gemini-3.5-flash-lite</code> Interactions API 進行多張圖片辨識、查字與歌曲解析。
     </p>
     <label for="apiKeyInput">Gemini API Key</label>
-    <input type="password" id="apiKeyInput" placeholder="貼上你的 API Key..." />
+    <input type="password" id="apiKeyInput" placeholder="貼上 API Key..." />
     <div id="settingsStatus" style="font-size:0.84rem; color:var(--success); margin-bottom:8px;"></div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="icon-btn primary" style="flex:1; justify-content:center;" id="saveApiKeyBtn">儲存金鑰</button>
@@ -433,7 +432,7 @@ break away from - phr. 擺脫"></textarea>
 (function() {
   try {
     const MODEL_ID = "gemini-3.5-flash-lite";
-    const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+    const INTERACTIONS_URL = "[https://generativelanguage.googleapis.com/v1beta/interactions](https://generativelanguage.googleapis.com/v1beta/interactions)";
 
     const DEFAULT_WORDS = [
       { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
@@ -493,5 +492,4 @@ break away from - phr. 擺脫"></textarea>
       const hours = (stats.totalSeconds / 3600).toFixed(1);
       const el = id => document.getElementById(id);
       if (el("statDays")) el("statDays").textContent = dayCount;
-      if (el("statTime")) el("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
-      if (el("bigDays")) el("bigDays")
+      if (el("statTime")) el("statTime").textContent = mins < 60
