@@ -15,7 +15,6 @@
     --primary: #4f46e5;
     --primary-light: #eef2ff;
     --success: #10b981;
-    --danger: #ef4444;
     --radius: 16px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -267,12 +266,12 @@
       </div>
 
       <div id="cardPosBadge" class="pos-badge pos-n">n.</div>
-      <div class="flashcard-word" id="cardWord">literature</div>
-      <div class="flashcard-phonetic" id="cardPhonetic">[ˈlɪtərəˌtʃʊr]</div>
+      <div class="flashcard-word" id="cardWord">theory</div>
+      <div class="flashcard-phonetic" id="cardPhonetic">[ˈθɪri]</div>
 
       <div id="cardBack" style="display:none; width:100%; border-top:1px dashed var(--border); padding-top:12px; margin-top:6px;">
-        <div class="flashcard-meaning" id="cardMeaning">文學；文學作品</div>
-        <div class="flashcard-example" id="cardExample">Julie studied many great works of literature.</div>
+        <div class="flashcard-meaning" id="cardMeaning">理論；學說</div>
+        <div class="flashcard-example" id="cardExample">Scientists test a new theory before publishing their findings.</div>
       </div>
       <div id="tapHint" style="font-size:0.78rem; color:var(--muted); margin-top:14px;">點擊卡片查看中文與例句</div>
     </div>
@@ -300,17 +299,17 @@
 
   <section id="sec-import" class="section">
     <div class="card">
-      <div class="card-title">📷 多張圖片批次轉單字卡（AI 辨識）</div>
+      <div class="card-title">📷 多張圖片批次轉單字卡（gemini-3.5-flash-lite）</div>
       <div id="apiKeyNotice" class="helper-banner">
-        💡 尚未設定 Gemini API Key。設定後即可一次勾選多張單字照片辨識；未設定前仍可使用下方「文字匯入」。
-        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入金鑰</button>
+        💡 尚未設定 Gemini API Key。設定後即可一次選擇多張單字表照片辨識；未設定前仍可使用下方「格式文字匯入」。
+        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入 API Key</button>
       </div>
-      <label for="imageInput">一次選擇多張單字表、課本頁面照片（建議每次 3～6 張）</label>
+      <label for="imageInput">選擇或拍攝多張單字表、課本頁面照片（可複選）</label>
       <input type="file" id="imageInput" accept="image/*" multiple style="margin-bottom:6px;" />
       <div id="selectedImagesInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">尚未選擇圖片</div>
       <label for="imgCategoryInput">匯入分類名稱</label>
       <input type="text" id="imgCategoryInput" value="我的拍照單字" />
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ 批次 AI 辨識並建立單字卡</button>
+      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ AI 批次辨識圖片並建立單字卡</button>
       <div id="ocrStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
     </div>
 
@@ -320,9 +319,9 @@
       <input type="text" id="textCategoryInput" value="自建單字筆記" />
       <label for="bulkTextInput">貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）</label>
       <textarea id="bulkTextInput" placeholder="格式範例（每行一筆，免金鑰即可匯入）：
-literature - n. 文學
-inspire - v. 啟發；鼓舞
-break away from - phr. 擺脫"></textarea>
+theory - n. 理論；學說
+vital - adj. 極重要的；不可或缺的
+regardless of - phr. 不管……"></textarea>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button type="button" class="icon-btn" style="justify-content:center; padding:10px;" id="plainImportBtn">📥 格式文字匯入</button>
         <button type="button" class="icon-btn primary" style="justify-content:center; padding:10px;" id="aiImportBtn">✨ AI 智能整理</button>
@@ -413,14 +412,14 @@ break away from - phr. 擺脫"></textarea>
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal-sheet">
     <div class="card-title">
-      <span>⚙️ AI 功能設定（Gemini 3.5 Flash-Lite）</span>
+      <span>⚙️ AI 功能設定（gemini-3.5-flash-lite）</span>
       <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），使用 <b>gemini-3.5-flash-lite</b> 與 Interactions API 進行多圖辨識與歌曲連讀解析。
+      貼上 Google AI Studio 取得的 API Key，搭配 <code>gemini-3.5-flash-lite</code> Interactions API 進行多張圖片辨識、查字與歌曲解析。
     </p>
     <label for="apiKeyInput">Gemini API Key</label>
-    <input type="password" id="apiKeyInput" placeholder="貼上你的 API Key..." />
+    <input type="password" id="apiKeyInput" placeholder="貼上 API Key..." />
     <div id="settingsStatus" style="font-size:0.84rem; color:var(--success); margin-bottom:8px;"></div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="icon-btn primary" style="flex:1; justify-content:center;" id="saveApiKeyBtn">儲存金鑰</button>
@@ -434,64 +433,27 @@ break away from - phr. 擺脫"></textarea>
   try {
     const MODEL_ID = "gemini-3.5-flash-lite";
     const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+    const STORE_VERSION = "v2026_11_digest";
 
     const DEFAULT_WORDS = [
-      { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
-      { id: 2, word: "passion", phonetic: "[ˈpæʃən]", pos: "n.", meaning: "強烈愛好；熱情", example: "Roger has a passion for rock music.", category: "課本精選", starred: false },
-      { id: 3, word: "inspire", phonetic: "[ɪnˈspaɪr]", pos: "v.", meaning: "啟發；給予靈感；鼓舞", example: "Carla's speech inspired Dee to donate money.", category: "課本精選", starred: false },
-      { id: 4, word: "cease", phonetic: "[sis]", pos: "v.", meaning: "停止", example: "When the machine ceased working, I had to get it fixed.", category: "課本精選", starred: false },
-      { id: 5, word: "break away from", phonetic: "[brek əˈwe frʌm]", pos: "phr.", meaning: "擺脫；脫離", example: "Hank broke away from his old company.", category: "課本精選", starred: false },
-      { id: 6, word: "wisdom", phonetic: "[ˈwɪzdəm]", pos: "n.", meaning: "智慧", example: "One of the advantages of getting older is gaining wisdom.", category: "課本精選", starred: false },
-      { id: 7, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競爭對手；比賽", example: "Ken won first place in the painting competition.", category: "課本精選", starred: false },
-      { id: 8, word: "marvelous", phonetic: "[ˈmɑrvləs]", pos: "adj.", meaning: "很棒的；驚人的", example: "The weather on her birthday was marvelous.", category: "課本精選", starred: false },
-      { id: 9, word: "consist of", phonetic: "[kənˈsɪst ʌv]", pos: "phr.", meaning: "由……構成、組成", example: "Ted's favorite sandwich consists of bread, bacon, and lettuce.", category: "課本精選", starred: false },
-      { id: 10, word: "normally", phonetic: "[ˈnɔrməli]", pos: "adv.", meaning: "通常地；正常地", example: "Ladybugs normally live one year.", category: "課本精選", starred: false },
-      { id: 11, word: "vibe", phonetic: "[vaɪb]", pos: "n.", meaning: "氛圍；感覺", example: "This coffee shop has a really relaxing vibe.", category: "日常與歌詞常用", starred: false },
-      { id: 12, word: "figure out", phonetic: "[ˈfɪgjɚ aʊt]", pos: "phr.", meaning: "想出；弄明白", example: "I'm trying to figure out how this app works.", category: "日常與歌詞常用", starred: false }
-    ];
-
-    function getStore(key) {
-      try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
-    function setStore(key, val) {
-      try { window.localStorage.setItem(key, val); } catch (e) {}
-    }
-    function delStore(key) {
-      try { window.localStorage.removeItem(key); } catch (e) {}
-    }
-
-    let words = DEFAULT_WORDS.slice();
-    try {
-      const saved = JSON.parse(getStore("wv_words") || "null");
-      if (Array.isArray(saved) && saved.length > 0) words = saved;
-    } catch (e) {}
-
-    let stats = { days: [], totalSeconds: 0 };
-    try {
-      const savedStats = JSON.parse(getStore("wv_stats") || "null");
-      if (savedStats && Array.isArray(savedStats.days)) {
-        stats = { days: savedStats.days, totalSeconds: Number(savedStats.totalSeconds) || 0 };
-      }
-    } catch (e) {}
-
-    let currentCategory = "全部";
-    let currentIndex = 0;
-    let isFlipped = false;
-
-    function saveWords() {
-      setStore("wv_words", JSON.stringify(words));
-      updateStatsUI();
-    }
-
-    function saveStats() {
-      setStore("wv_stats", JSON.stringify(stats));
-    }
-
-    function updateStatsUI() {
-      const dayCount = Math.max(1, stats.days.length);
-      const mins = Math.floor(stats.totalSeconds / 60);
-      const hours = (stats.totalSeconds / 3600).toFixed(1);
-      const el = id => document.getElementById(id);
-      if (el("statDays")) el("statDays").textContent = dayCount;
-      if (el("statTime")) el("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
-      if (el("bigDays")) el("bigDays")
+      // Digest U1-U5-2 (第 85 頁)
+      { id: 101, word: "theory", phonetic: "[ˈθɪri]", pos: "n.", meaning: "理論；學說", example: "Scientists test a new theory before drawing conclusions.", category: "Digest U1-U5-2", starred: false },
+      { id: 102, word: "copper", phonetic: "[ˈkɑpɚ]", pos: "n.", meaning: "銅；銅製品；銅板", example: "Electrical wires are often made of copper.", category: "Digest U1-U5-2", starred: false },
+      { id: 103, word: "solid", phonetic: "[ˈsɑlɪd]", pos: "adj.", meaning: "有根據的；可靠的", example: "She gave a solid reason for changing the plan.", category: "Digest U1-U5-2", starred: false },
+      { id: 104, word: "seize", phonetic: "[siz]", pos: "v.", meaning: "抓住；奪取", example: "He seized the chance to study abroad.", category: "Digest U1-U5-2", starred: false },
+      { id: 105, word: "arrest", phonetic: "[əˈrɛst]", pos: "v.", meaning: "逮捕；阻止", example: "Police arrived quickly to arrest the suspect.", category: "Digest U1-U5-2", starred: false },
+      { id: 106, word: "fast-paced", phonetic: "[ˌfæstˈpest]", pos: "adj.", meaning: "快節奏的", example: "Life in the big city is fast-paced.", category: "Digest U1-U5-2", starred: false },
+      { id: 107, word: "disrespectful", phonetic: "[ˌdɪsrɪˈspɛktfəl]", pos: "adj.", meaning: "不尊重的；無禮的", example: "Interrupting someone repeatedly can feel disrespectful.", category: "Digest U1-U5-2", starred: false },
+      { id: 108, word: "collector", phonetic: "[kəˈlɛktɚ]", pos: "n.", meaning: "收藏家；收集者", example: "He is a passionate collector of vintage records.", category: "Digest U1-U5-2", starred: false },
+      { id: 109, word: "shatter", phonetic: "[ˈʃætɚ]", pos: "v.", meaning: "打破；粉碎；使破裂", example: "The sudden noise shattered the quiet afternoon.", category: "Digest U1-U5-2", starred: false },
+      { id: 110, word: "illustrator", phonetic: "[ˈɪləˌstretɚ]", pos: "n.", meaning: "插畫家", example: "The illustrator drew lively pictures for the storybook.", category: "Digest U1-U5-2", starred: false },
+      { id: 111, word: "astonishing", phonetic: "[əˈstɑnɪʃɪŋ]", pos: "adj.", meaning: "驚人的；令人震驚的", example: "She made astonishing progress in a few months.", category: "Digest U1-U5-2", starred: false },
+      { id: 112, word: "cardboard", phonetic: "[ˈkɑrdbɔrd]", pos: "n.", meaning: "硬紙板", example: "We packed the books into sturdy cardboard boxes.", category: "Digest U1-U5-2", starred: false },
+      { id: 113, word: "establish", phonetic: "[ɪˈstæblɪʃ]", pos: "v.", meaning: "建立；創立", example: "They established a community library last year.", category: "Digest U1-U5-2", starred: false },
+      { id: 114, word: "tournament", phonetic: "[ˈtʊrnəmənt]", pos: "n.", meaning: "錦標賽", example: "Our school team entered the regional tournament.", category: "Digest U1-U5-2", starred: false },
+      { id: 115, word: "thriving", phonetic: "[ˈθraɪvɪŋ]", pos: "adj.", meaning: "興盛的；蓬勃發展的", example: "The night market is a thriving hub for local food.", category: "Digest U1-U5-2", starred: false },
+      { id: 116, word: "boom", phonetic: "[bum]", pos: "n.", meaning: "繁榮；快速增長", example: "Online learning saw a boom in recent years.", category: "Digest U1-U5-2", starred: false },
+      { id: 117, word: "fetch", phonetic: "[fɛtʃ]", pos: "v.", meaning: "值（某價格）；拿來", example: "The rare painting fetched a high price at auction.", category: "Digest U1-U5-2", starred: false },
+      { id: 118, word: "scratch", phonetic: "[skrætʃ]", pos: "n.", meaning: "刮痕；擦傷", example: "There is a small scratch on the phone screen.", category: "Digest U1-U5-2", starred: false },
+      { id: 119, word: "virtual", phonetic: "[ˈvɝtʃʊəl]", pos: "adj.", meaning: "實質上的；幾乎等同於", example: "The new app became a virtual necessity for students.", category: "Digest U1-U5-2", starred: false },
+   
