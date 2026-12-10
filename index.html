@@ -1,497 +1,467 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#4f46e5" />
-<title>WordVibe · 單字與歌曲學習</title>
-<style>
-  :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --primary: #4f46e5;
-    --primary-light: #eef2ff;
-    --success: #10b981;
-    --danger: #ef4444;
-    --radius: 16px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding-bottom: 86px;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(255,255,255,0.96);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); white-space: nowrap; }
-  .stats-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 5px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .header-actions { display: flex; gap: 6px; }
-  .icon-btn {
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-  }
-  .icon-btn:active { transform: scale(0.97); }
-  .icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>WordVibe · 單字與歌曲學習</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* 基礎字體與防橫向捲動設定，確保在 Android Chrome 與無痕模式下穩定運作 */
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: rgba(79, 70, 229, 0.14);
+    }
 
-  main { max-width: 680px; margin: 0 auto; padding: 14px; }
-  .section { display: none; }
-  .section.active { display: block; }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
-  }
-  .card-title {
-    font-size: 1rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .pos-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-  .pos-n { background: #dbeafe; color: #1d4ed8; }
-  .pos-v { background: #dcfce7; color: #15803d; }
-  .pos-adj { background: #ffedd5; color: #c2410c; }
-  .pos-adv { background: #f3e8ff; color: #7e22ce; }
-  .pos-phr { background: #fce7f3; color: #be185d; }
-  .pos-other { background: #e2e8f0; color: #334155; }
-
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    scrollbar-width: none;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    white-space: nowrap;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  .flashcard-box {
-    min-height: 240px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 24px 16px;
-    cursor: pointer;
-    position: relative;
-  }
-  .flashcard-word { font-size: 2rem; font-weight: 800; margin: 10px 0 4px; word-break: break-word; }
-  .flashcard-phonetic { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
-  .flashcard-meaning { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
-  .flashcard-example { font-size: 0.9rem; color: var(--muted); margin-top: 8px; max-width: 94%; }
-  .flashcard-controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  input[type="text"], input[type="password"], textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-family: inherit;
-    background: #fff;
-    color: var(--text);
-    margin-bottom: 10px;
-  }
-  textarea { min-height: 105px; resize: vertical; }
-  label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-
-  .word-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .word-item:last-child { border-bottom: none; }
-
-  .lyric-line {
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border-left: 3px solid var(--primary);
-    margin-bottom: 10px;
-  }
-  .lyric-en { font-weight: 700; font-size: 0.98rem; }
-  .lyric-zh { color: #334155; font-size: 0.9rem; margin-top: 2px; }
-  .lyric-note { font-size: 0.82rem; color: #0369a1; margin-top: 6px; background: #e0f2fe; padding: 6px 8px; border-radius: 6px; }
-
-  nav.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(255,255,255,0.98);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px;
-    z-index: 40;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 4px 0;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-btn span.ico { font-size: 1.15rem; }
-
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15,23,42,0.55);
-    z-index: 60;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-sheet {
-    background: #fff;
-    width: 100%;
-    max-width: 680px;
-    border-radius: 20px 20px 0 0;
-    padding: 20px 16px 28px;
-    max-height: 85vh;
-    overflow-y: auto;
-  }
-  .helper-banner {
-    background: #fefce8;
-    border: 1px solid #fef08a;
-    color: #854d0e;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.83rem;
-    margin-bottom: 12px;
-  }
-</style>
+    /* 隱藏分類橫向捲軸但保留滑動能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body>
-
-<header>
-  <div class="brand">📘 WordVibe</div>
-  <div class="stats-pill">
-    <span>📅 <b id="statDays">1</b> 天</span>
-    <span>⏱️ <b id="statTime">0m</b></span>
-  </div>
-  <div class="header-actions">
-    <button type="button" class="icon-btn" id="openDictBtn">🔍 查字</button>
-    <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="設定">⚙️</button>
-  </div>
-</header>
-
-<main>
-  <section id="sec-study" class="section active">
-    <div class="chips" id="categoryChips"></div>
-
-    <div class="card flashcard-box" id="flashcard">
-      <div style="position:absolute; top:12px; left:14px; font-size:0.78rem; color:var(--muted);" id="cardProgress">1 / 1</div>
-      <div style="position:absolute; top:10px; right:12px; display:flex; gap:6px;">
-        <button type="button" class="icon-btn" id="speakCardBtn">🔊 發音</button>
-        <button type="button" class="icon-btn" id="starCardBtn">☆</button>
+<body class="min-h-screen pb-24 text-slate-900 bg-slate-50">
+  <!-- 頂部狀態與工具列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 font-extrabold text-indigo-600 text-base sm:text-lg shrink-0">
+        <span>📘</span>
+        <span>WordVibe</span>
       </div>
 
-      <div id="cardPosBadge" class="pos-badge pos-n">n.</div>
-      <div class="flashcard-word" id="cardWord">literature</div>
-      <div class="flashcard-phonetic" id="cardPhonetic">[ˈlɪtərəˌtʃʊr]</div>
-
-      <div id="cardBack" style="display:none; width:100%; border-top:1px dashed var(--border); padding-top:12px; margin-top:6px;">
-        <div class="flashcard-meaning" id="cardMeaning">文學；文學作品</div>
-        <div class="flashcard-example" id="cardExample">Julie studied many great works of literature.</div>
+      <!-- 累積式學習統計（無連勝壓力） -->
+      <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold shrink-0">
+        <span>📅 <span id="statDays">1</span> 天</span>
+        <span>⏱️ <span id="statTime">0m</span></span>
       </div>
-      <div id="tapHint" style="font-size:0.78rem; color:var(--muted); margin-top:14px;">點擊卡片查看中文與例句</div>
-    </div>
 
-    <div class="flashcard-controls">
-      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="prevCardBtn">⬅️ 上一個</button>
-      <button type="button" class="icon-btn primary" style="justify-content:center; padding:12px;" id="flipCardBtn">🔄 翻面</button>
-      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="nextCardBtn">下一個 ➡️</button>
-    </div>
-
-    <div class="card" style="margin-top:14px;">
-      <div class="card-title">
-        <span>詞性顏色圖例</span>
-        <button type="button" class="icon-btn" id="shuffleCardsBtn">🔀 隨機洗牌</button>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span class="pos-badge pos-n">n. 名詞</span>
-        <span class="pos-badge pos-v">v. 動詞</span>
-        <span class="pos-badge pos-adj">adj. 形容詞</span>
-        <span class="pos-badge pos-adv">adv. 副詞</span>
-        <span class="pos-badge pos-phr">phr. 片語</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="openDictBtn"
+          class="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800 transition-colors"
+        >
+          🔍 查字
+        </button>
+        <button
+          type="button"
+          id="openSettingsBtn"
+          aria-label="設定"
+          class="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-sm font-bold text-slate-800 transition-colors"
+        >
+          ⚙️
+        </button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <section id="sec-import" class="section">
-    <div class="card">
-      <div class="card-title">📷 多張圖片批次轉單字卡（AI 辨識）</div>
-      <div id="apiKeyNotice" class="helper-banner">
-        💡 尚未設定 Gemini API Key。設定後即可一次勾選多張單字照片辨識；未設定前仍可使用下方「文字匯入」。
-        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入金鑰</button>
-      </div>
-      <label for="imageInput">一次選擇多張單字表、課本頁面照片（建議每次 3～6 張）</label>
-      <input type="file" id="imageInput" accept="image/*" multiple style="margin-bottom:6px;" />
-      <div id="selectedImagesInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">尚未選擇圖片</div>
-      <label for="imgCategoryInput">匯入分類名稱</label>
-      <input type="text" id="imgCategoryInput" value="我的拍照單字" />
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ 批次 AI 辨識並建立單字卡</button>
-      <div id="ocrStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
+  <!-- 主內容區塊 -->
+  <main class="max-w-2xl mx-auto px-3.5 pt-3.5">
+    <!-- 1. 背單字分頁 -->
+    <section id="sec-study" class="tab-section space-y-3.5">
+      <!-- 分類選擇列 -->
+      <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-    <div class="card">
-      <div class="card-title">📝 貼上文字自動整理單字卡</div>
-      <label for="textCategoryInput">分類名稱</label>
-      <input type="text" id="textCategoryInput" value="自建單字筆記" />
-      <label for="bulkTextInput">貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）</label>
-      <textarea id="bulkTextInput" placeholder="格式範例（每行一筆，免金鑰即可匯入）：
-literature - n. 文學
-inspire - v. 啟發；鼓舞
-break away from - phr. 擺脫"></textarea>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="icon-btn" style="justify-content:center; padding:10px;" id="plainImportBtn">📥 格式文字匯入</button>
-        <button type="button" class="icon-btn primary" style="justify-content:center; padding:10px;" id="aiImportBtn">✨ AI 智能整理</button>
-      </div>
-      <div id="textImportStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
-  </section>
-
-  <section id="sec-song" class="section">
-    <div class="card">
-      <div class="card-title">🎵 英文歌曲歌詞與連讀解析</div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-        輸入歌名或貼上歌詞，自動解析<b>逐句中文翻譯</b>、<b>核心句型</b>，以及唱歌時的<b>連讀與弱讀技巧</b>。
-      </p>
-      <label for="songTitleInput">歌曲名稱 / 歌手</label>
-      <input type="text" id="songTitleInput" placeholder="例如：Taylor Swift - Cruel Summer" />
-      <label for="songLyricsInput">貼上英文歌詞</label>
-      <textarea id="songLyricsInput" placeholder="貼上你想學的英文歌詞段落..."></textarea>
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="songAnalyzeBtn">🎧 解析翻譯、句型與連讀發音</button>
-      <div id="songStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
-    <div id="songResultArea"></div>
-  </section>
-
-  <section id="sec-list" class="section">
-    <div class="card">
-      <input type="text" id="listSearchInput" placeholder="搜尋英文單字或中文意思..." style="margin-bottom:8px;" />
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
-        <span id="listCountText">共 0 個單字</span>
-        <label style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-          <input type="checkbox" id="onlyStarCheck" /> 只看星號收藏
-        </label>
-      </div>
-    </div>
-    <div class="card" id="wordListContainer"></div>
-  </section>
-
-  <section id="sec-stats" class="section">
-    <div class="card">
-      <div class="card-title">📊 累積式學習成就（無連勝壓力）</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
-        <div style="background:var(--primary-light); padding:16px; border-radius:12px;">
-          <div style="font-size:1.8rem; font-weight:800; color:var(--primary);" id="bigDays">1</div>
-          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習天數</div>
+      <!-- 單字卡主體 -->
+      <div
+        id="flashcard"
+        role="button"
+        tabindex="0"
+        aria-label="單字卡，點擊翻面查看中文與例句"
+        class="relative bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 min-h-[260px] flex flex-col items-center justify-center text-center shadow-sm cursor-pointer select-none hover:border-indigo-200 transition-colors"
+      >
+        <div id="cardProgress" class="absolute top-3.5 left-4 text-xs font-semibold text-slate-500">
+          1 / 1
         </div>
-        <div style="background:#ecfdf5; padding:16px; border-radius:12px;">
-          <div style="font-size:1.8rem; font-weight:800; color:var(--success);" id="bigHours">0.0 小時</div>
-          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習總時數</div>
+
+        <div class="absolute top-2.5 right-3 flex items-center gap-1.5" data-stop-flip="true">
+          <button
+            type="button"
+            id="speakCardBtn"
+            class="min-h-[36px] px-2.5 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-bold text-slate-700"
+          >
+            🔊 發音
+          </button>
+          <button
+            type="button"
+            id="starCardBtn"
+            aria-label="收藏單字"
+            class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-sm font-bold text-amber-500"
+          >
+            ☆
+          </button>
+        </div>
+
+        <span id="cardPosBadge" class="mt-5 px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-100 text-blue-700">
+          n.
+        </span>
+
+        <h1 id="cardWord" class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 break-words">
+          theory
+        </h1>
+
+        <p id="cardPhonetic" class="mt-1 text-sm sm:text-base text-slate-500 font-medium">
+          [ˈθɪri]
+        </p>
+
+        <div id="cardBack" class="hidden w-full mt-4 pt-4 border-t border-dashed border-slate-200 space-y-2">
+          <div id="cardMeaning" class="text-lg sm:text-xl font-extrabold text-indigo-600">
+            理論；學說
+          </div>
+          <p id="cardExample" class="text-sm text-slate-600 max-w-lg mx-auto">
+            Scientists test a new theory before drawing conclusions.
+          </p>
+        </div>
+
+        <p id="tapHint" class="mt-4 text-xs text-slate-400 font-medium">
+          點擊卡片查看中文與例句
+        </p>
+      </div>
+
+      <!-- 卡片操作列 -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          id="prevCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+        >
+          ⬅️ 上一個
+        </button>
+        <button
+          type="button"
+          id="flipCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-xs sm:text-sm font-bold text-white shadow-sm"
+        >
+          🔄 翻面
+        </button>
+        <button
+          type="button"
+          id="nextCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+        >
+          下一個 ➡️
+        </button>
+      </div>
+
+      <!-- 詞性顏色圖例與洗牌 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800">詞性顏色圖例</h2>
+          <button
+            type="button"
+            id="shuffleCardsBtn"
+            class="min-h-[36px] px-3 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-bold text-slate-700"
+          >
+            🔀 隨機洗牌
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">n. 名詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">v. 動詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-700">adj. 形容詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-700">adv. 副詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-100 text-pink-700">phr. 片語</span>
         </div>
       </div>
-      <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">
-        已收錄單字總數：<b id="totalWordsStat">0</b> 字｜星號收藏：<b id="starredWordsStat">0</b> 字
+
+      <!-- 主畫面捷徑提示 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-slate-800 mb-1">📱 加入手機桌面小撇步</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          在 Android Chrome 點右上角 <span class="font-bold text-slate-800">「⋮」</span> → <span class="font-bold text-slate-800">「分享...」</span> 或 <span class="font-bold text-slate-800">「加到主畫面」</span>，即可把 WordVibe 放在手機桌面隨時開啟。
+        </p>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="card-title">💾 資料備份與還原</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="icon-btn" style="justify-content:center;" id="exportBackupBtn">📤 匯出學習資料</button>
-        <button type="button" class="icon-btn" style="justify-content:center;" id="resetDemoBtn">🔄 還原預設字庫</button>
+    <!-- 2. 匯入分頁 -->
+    <section id="sec-import" class="tab-section hidden space-y-3.5">
+      <!-- 多張圖片批次辨識 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">📷 多張圖片批次轉單字卡（gemini-3.5-flash-lite）</h2>
+
+        <div id="apiKeyNotice" class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm space-y-2">
+          <p>💡 尚未設定 Gemini API Key。填入金鑰後即可一次選取多張單字表照片辨識；未設定前仍可使用下方「格式文字匯入」。</p>
+          <button
+            type="button"
+            id="noticeSettingsBtn"
+            class="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs"
+          >
+            前往填入 API Key
+          </button>
+        </div>
+
+        <div>
+          <label for="imageInput" class="block text-xs font-bold text-slate-600 mb-1">
+            選擇或拍攝多張單字表、課本照片（支援複選）
+          </label>
+          <input
+            type="file"
+            id="imageInput"
+            accept="image/*"
+            multiple
+            class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          <p id="selectedImagesInfo" class="mt-1.5 text-xs text-slate-500">尚未選擇圖片</p>
+        </div>
+
+        <div>
+          <label for="imgCategoryInput" class="block text-xs font-bold text-slate-600 mb-1">
+            匯入分類名稱
+          </label>
+          <input
+            type="text"
+            id="imgCategoryInput"
+            value="我的拍照單字"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="ocrBtn"
+          class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-sm"
+        >
+          ✨ AI 批次辨識圖片並建立單字卡
+        </button>
+
+        <p id="ocrStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
       </div>
-    </div>
-  </section>
-</main>
 
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="study"><span class="ico">🃏</span><span>背單字</span></button>
-  <button type="button" class="nav-btn" data-tab="import"><span class="ico">📷</span><span>匯入</span></button>
-  <button type="button" class="nav-btn" data-tab="song"><span class="ico">🎵</span><span>學歌曲</span></button>
-  <button type="button" class="nav-btn" data-tab="list"><span class="ico">📚</span><span>字庫表</span></button>
-  <button type="button" class="nav-btn" data-tab="stats"><span class="ico">📈</span><span>累積紀錄</span></button>
-</nav>
+      <!-- 文字匯入 / AI 萃取 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">📝 貼上文字自動整理單字卡</h2>
 
-<div class="modal-backdrop" id="dictModal">
-  <div class="modal-sheet">
-    <div class="card-title">
-      <span>🔍 內建即時字典與翻譯</span>
-      <button type="button" class="icon-btn" id="closeDictBtn">✕</button>
+        <div>
+          <label for="textCategoryInput" class="block text-xs font-bold text-slate-600 mb-1">
+            分類名稱
+          </label>
+          <input
+            type="text"
+            id="textCategoryInput"
+            value="自建單字筆記"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label for="bulkTextInput" class="block text-xs font-bold text-slate-600 mb-1">
+            貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）
+          </label>
+          <textarea
+            id="bulkTextInput"
+            rows="4"
+            placeholder="格式範例（每行一筆，免金鑰即可匯入）：&#10;theory - n. 理論；學說&#10;vital - adj. 極重要的；不可或缺的&#10;regardless of - phr. 不管……"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="plainImportBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            📥 格式文字匯入
+          </button>
+          <button
+            type="button"
+            id="aiImportBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-xs sm:text-sm font-bold text-white"
+          >
+            ✨ AI 智能整理
+          </button>
+        </div>
+
+        <p id="textImportStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
+      </div>
+    </section>
+
+    <!-- 3. 學歌曲分頁 -->
+    <section id="sec-song" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">🎵 英文歌曲歌詞與連讀解析</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          輸入歌名或貼上歌詞，解析<span class="font-bold text-slate-800">逐句中文翻譯</span>、<span class="font-bold text-slate-800">核心句型</span>，以及唱歌時的<span class="font-bold text-slate-800">連讀與弱讀發音技巧</span>。
+        </p>
+
+        <div>
+          <label for="songTitleInput" class="block text-xs font-bold text-slate-600 mb-1">
+            歌曲名稱 / 歌手
+          </label>
+          <input
+            type="text"
+            id="songTitleInput"
+            placeholder="例如：Taylor Swift - Cruel Summer"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label for="songLyricsInput" class="block text-xs font-bold text-slate-600 mb-1">
+            貼上英文歌詞
+          </label>
+          <textarea
+            id="songLyricsInput"
+            rows="4"
+            placeholder="貼上你想學的英文歌詞段落..."
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <button
+          type="button"
+          id="songAnalyzeBtn"
+          class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-sm"
+        >
+          🎧 解析翻譯、句型與連讀發音
+        </button>
+
+        <p id="songStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
+      </div>
+
+      <div id="songResultArea" class="space-y-3.5"></div>
+    </section>
+
+    <!-- 4. 字庫表分頁 -->
+    <section id="sec-list" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input
+          type="text"
+          id="listSearchInput"
+          placeholder="搜尋英文單字、中文意思或分類..."
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+        />
+        <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <span id="listCountText">共 0 個單字</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="onlyStarCheck" class="rounded border-slate-300 text-indigo-600" />
+            <span>只看星號收藏</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="wordListContainer" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- 5. 累積紀錄分頁 -->
+    <section id="sec-stats" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <h2 class="text-base font-extrabold text-slate-900">📊 累積式學習成就（無連勝壓力）</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          每次打開學習都會自動累積天數與時數，休息幾天也不會歸零，照自己的節奏慢慢來。
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-indigo-50 rounded-2xl p-4">
+            <div id="bigDays" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">1</div>
+            <div class="mt-1 text-xs font-bold text-slate-600">累積學習天數</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4">
+            <div id="bigHours" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0.0 小時</div>
+            <div class="mt-1 text-xs font-bold text-slate-600">累積學習總時數</div>
+          </div>
+        </div>
+
+        <div class="pt-1 text-xs sm:text-sm text-slate-600">
+          已收錄單字總數：<strong id="totalWordsStat" class="text-slate-900">0</strong> 字｜星號收藏：<strong id="starredWordsStat" class="text-slate-900">0</strong> 字
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">💾 資料備份與還原</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="exportBackupBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            📤 匯出學習資料
+          </button>
+          <button
+            type="button"
+            id="resetDemoBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            🔄 還原預設字庫
+          </button>
+        </div>
+        <p id="backupStatus" class="text-xs sm:text-sm text-emerald-700 font-medium"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部 5 分頁導覽列 -->
+  <nav id="bottomNav" aria-label="主導覽列" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 px-1 py-1.5">
+      <button type="button" data-tab="study" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-indigo-600 bg-indigo-50">
+        <span class="text-base leading-none">🃏</span>
+        <span>背單字</span>
+      </button>
+      <button type="button" data-tab="import" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📷</span>
+        <span>匯入</span>
+      </button>
+      <button type="button" data-tab="song" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">🎵</span>
+        <span>學歌曲</span>
+      </button>
+      <button type="button" data-tab="list" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📚</span>
+        <span>字庫表</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📈</span>
+        <span>累積紀錄</span>
+      </button>
     </div>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="dictQueryInput" placeholder="輸入英文單字、片語或句子..." style="margin:0;" />
-      <button type="button" class="icon-btn primary" id="dictSearchBtn">查詢</button>
+  </nav>
+
+  <!-- 內建即時字典彈窗 -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 pb-7 max-h-[85vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold text-slate-900">🔍 內建即時字典與翻譯</h2>
+        <button
+          type="button"
+          id="closeDictBtn"
+          aria-label="關閉字典"
+          class="min-h-[36px] min-w-[36px] rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          id="dictQueryInput"
+          placeholder="輸入英文單字、片語或句子..."
+          class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+        />
+        <button
+          type="button"
+          id="dictSearchBtn"
+          class="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-white shrink-0"
+        >
+          查詢
+        </button>
+      </div>
+
+      <div id="dictResultBox" class="text-sm text-slate-700"></div>
     </div>
-    <div id="dictResultBox" style="margin-top:14px; font-size:0.92rem;"></div>
   </div>
-</div>
 
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal-sheet">
-    <div class="card-title">
-      <span>⚙️ AI 功能設定（Gemini 3.5 Flash-Lite）</span>
-      <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
-    </div>
-    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），使用 <b>gemini-3.5-flash-lite</b> 與 Interactions API 進行多圖辨識與歌曲連讀解析。
-    </p>
-    <label for="apiKeyInput">Gemini API Key</label>
-    <input type="password" id="apiKeyInput" placeholder="貼上你的 API Key..." />
-    <div id="settingsStatus" style="font-size:0.84rem; color:var(--success); margin-bottom:8px;"></div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="icon-btn primary" style="flex:1; justify-content:center;" id="saveApiKeyBtn">儲存金鑰</button>
-      <button type="button" class="icon-btn" id="clearApiKeyBtn">清除</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function() {
-  try {
-    const MODEL_ID = "gemini-3.5-flash-lite";
-    const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
-
-    const DEFAULT_WORDS = [
-      { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
-      { id: 2, word: "passion", phonetic: "[ˈpæʃən]", pos: "n.", meaning: "強烈愛好；熱情", example: "Roger has a passion for rock music.", category: "課本精選", starred: false },
-      { id: 3, word: "inspire", phonetic: "[ɪnˈspaɪr]", pos: "v.", meaning: "啟發；給予靈感；鼓舞", example: "Carla's speech inspired Dee to donate money.", category: "課本精選", starred: false },
-      { id: 4, word: "cease", phonetic: "[sis]", pos: "v.", meaning: "停止", example: "When the machine ceased working, I had to get it fixed.", category: "課本精選", starred: false },
-      { id: 5, word: "break away from", phonetic: "[brek əˈwe frʌm]", pos: "phr.", meaning: "擺脫；脫離", example: "Hank broke away from his old company.", category: "課本精選", starred: false },
-      { id: 6, word: "wisdom", phonetic: "[ˈwɪzdəm]", pos: "n.", meaning: "智慧", example: "One of the advantages of getting older is gaining wisdom.", category: "課本精選", starred: false },
-      { id: 7, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競爭對手；比賽", example: "Ken won first place in the painting competition.", category: "課本精選", starred: false },
-      { id: 8, word: "marvelous", phonetic: "[ˈmɑrvləs]", pos: "adj.", meaning: "很棒的；驚人的", example: "The weather on her birthday was marvelous.", category: "課本精選", starred: false },
-      { id: 9, word: "consist of", phonetic: "[kənˈsɪst ʌv]", pos: "phr.", meaning: "由……構成、組成", example: "Ted's favorite sandwich consists of bread, bacon, and lettuce.", category: "課本精選", starred: false },
-      { id: 10, word: "normally", phonetic: "[ˈnɔrməli]", pos: "adv.", meaning: "通常地；正常地", example: "Ladybugs normally live one year.", category: "課本精選", starred: false },
-      { id: 11, word: "vibe", phonetic: "[vaɪb]", pos: "n.", meaning: "氛圍；感覺", example: "This coffee shop has a really relaxing vibe.", category: "日常與歌詞常用", starred: false },
-      { id: 12, word: "figure out", phonetic: "[ˈfɪgjɚ aʊt]", pos: "phr.", meaning: "想出；弄明白", example: "I'm trying to figure out how this app works.", category: "日常與歌詞常用", starred: false }
-    ];
-
-    function getStore(key) {
-      try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
-    function setStore(key, val) {
-      try { window.localStorage.setItem(key, val); } catch (e) {}
-    }
-    function delStore(key) {
-      try { window.localStorage.removeItem(key); } catch (e) {}
-    }
-
-    let words = DEFAULT_WORDS.slice();
-    try {
-      const saved = JSON.parse(getStore("wv_words") || "null");
-      if (Array.isArray(saved) && saved.length > 0) words = saved;
-    } catch (e) {}
-
-    let stats = { days: [], totalSeconds: 0 };
-    try {
-      const savedStats = JSON.parse(getStore("wv_stats") || "null");
-      if (savedStats && Array.isArray(savedStats.days)) {
-        stats = { days: savedStats.days, totalSeconds: Number(savedStats.totalSeconds) || 0 };
-      }
-    } catch (e) {}
-
-    let currentCategory = "全部";
-    let currentIndex = 0;
-    let isFlipped = false;
-
-    function saveWords() {
-      setStore("wv_words", JSON.stringify(words));
-      updateStatsUI();
-    }
-
-    function saveStats() {
-      setStore("wv_stats", JSON.stringify(stats));
-    }
-
-    function updateStatsUI() {
-      const dayCount = Math.max(1, stats.days.length);
-      const mins = Math.floor(stats.totalSeconds / 60);
-      const hours = (stats.totalSeconds / 3600).toFixed(1);
-      const el = id => document.getElementById(id);
-      if (el("statDays")) el("statDays").textContent = dayCount;
-      if (el("statTime")) el("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
-      if (el("bigDays")) el("bigDays")
+  <!-- AI 設定彈窗 -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 pb-7 max-h-[85vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between g
