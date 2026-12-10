@@ -1,12 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#4f46e5" />
 <title>WordVibe · 單字與歌曲學習</title>
 <style>
@@ -17,43 +13,24 @@
     --muted: #64748b;
     --border: #e2e8f0;
     --primary: #4f46e5;
-    --primary-hover: #4338ca;
     --primary-light: #eef2ff;
     --success: #10b981;
-    --warning: #f59e0b;
     --danger: #ef4444;
     --radius: 16px;
   }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: rgba(79, 70, 229, 0.16);
-  }
-
-  html, body {
-    width: 100%;
-    min-height: 100%;
-    overflow-x: hidden;
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     background: var(--bg);
     color: var(--text);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     line-height: 1.5;
+    padding-bottom: 86px;
   }
-
-  body {
-    padding-bottom: 92px;
-    touch-action: manipulation;
-  }
-
-  /* 頂部導覽列 */
   header {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.96);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px;
     display: flex;
@@ -61,92 +38,40 @@
     justify-content: space-between;
     gap: 8px;
   }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 800;
-    font-size: 1.05rem;
-    color: var(--primary);
-    white-space: nowrap;
-  }
-
+  .brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); white-space: nowrap; }
   .stats-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     background: var(--primary-light);
     color: var(--primary);
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 700;
     white-space: nowrap;
   }
-
-  .header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  /* 通用觸控按鈕 */
+  .header-actions { display: flex; gap: 6px; }
   .icon-btn {
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
-    border-radius: 12px;
-    padding: 8px 11px;
-    min-height: 38px;
-    font-size: 0.86rem;
-    font-weight: 700;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    user-select: none;
-    touch-action: manipulation;
-    transition: transform 0.08s ease, background-color 0.15s ease;
   }
+  .icon-btn:active { transform: scale(0.97); }
+  .icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .icon-btn:active {
-    transform: scale(0.97);
-    background: #f1f5f9;
-  }
-
-  .icon-btn.primary {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-  }
-
-  .icon-btn.primary:active {
-    background: var(--primary-hover);
-  }
-
-  /* 主內容區與分頁切換 */
-  main {
-    width: 100%;
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 14px;
-  }
-
-  .section {
-    display: none;
-  }
-
-  .section.active {
-    display: block;
-    animation: fadeIn 0.18s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0.4; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  main { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
 
   .card {
     background: var(--card);
@@ -154,29 +79,24 @@
     border-radius: var(--radius);
     padding: 16px;
     margin-bottom: 14px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
   }
-
   .card-title {
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
     margin-bottom: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
   }
 
-  /* 詞性顏色標籤 */
   .pos-badge {
     display: inline-block;
-    padding: 2px 9px;
-    border-radius: 8px;
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
   }
-
   .pos-n { background: #dbeafe; color: #1d4ed8; }
   .pos-v { background: #dcfce7; color: #15803d; }
   .pos-adj { background: #ffedd5; color: #c2410c; }
@@ -184,7 +104,6 @@
   .pos-phr { background: #fce7f3; color: #be185d; }
   .pos-other { background: #e2e8f0; color: #334155; }
 
-  /* 分類 Chips */
   .chips {
     display: flex;
     gap: 8px;
@@ -192,76 +111,36 @@
     padding-bottom: 6px;
     margin-bottom: 12px;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
-
-  .chips::-webkit-scrollbar {
-    display: none;
-  }
-
+  .chips::-webkit-scrollbar { display: none; }
   .chip {
     white-space: nowrap;
-    padding: 7px 13px;
-    min-height: 36px;
+    padding: 6px 12px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--card);
-    font-size: 0.83rem;
-    font-weight: 700;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--muted);
     cursor: pointer;
-    touch-action: manipulation;
-    flex-shrink: 0;
   }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .chip.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-  }
-
-  /* 單字卡 */
   .flashcard-box {
-    min-height: 250px;
+    min-height: 240px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 28px 16px 22px;
+    padding: 24px 16px;
     cursor: pointer;
     position: relative;
-    touch-action: manipulation;
   }
-
-  .flashcard-word {
-    font-size: 2rem;
-    font-weight: 800;
-    margin: 12px 0 4px;
-    word-break: break-word;
-    color: var(--text);
-  }
-
-  .flashcard-phonetic {
-    color: var(--muted);
-    font-size: 0.96rem;
-    margin-bottom: 8px;
-  }
-
-  .flashcard-meaning {
-    font-size: 1.22rem;
-    font-weight: 800;
-    color: var(--primary);
-    margin-top: 8px;
-  }
-
-  .flashcard-example {
-    font-size: 0.92rem;
-    color: #334155;
-    margin-top: 8px;
-    max-width: 95%;
-  }
-
+  .flashcard-word { font-size: 2rem; font-weight: 800; margin: 10px 0 4px; word-break: break-word; }
+  .flashcard-phonetic { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
+  .flashcard-meaning { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
+  .flashcard-example { font-size: 0.9rem; color: var(--muted); margin-top: 8px; max-width: 94%; }
   .flashcard-controls {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -269,42 +148,20 @@
     margin-top: 10px;
   }
 
-  /* 表單元件 */
-  input[type="text"],
-  input[type="password"],
-  textarea {
+  input[type="text"], input[type="password"], textarea {
     width: 100%;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 0.95rem;
     font-family: inherit;
-    background: #ffffff;
+    background: #fff;
     color: var(--text);
     margin-bottom: 10px;
   }
+  textarea { min-height: 105px; resize: vertical; }
+  label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 
-  input[type="text"]:focus,
-  input[type="password"]:focus,
-  textarea:focus {
-    outline: 2px solid rgba(79, 70, 229, 0.25);
-    border-color: var(--primary);
-  }
-
-  textarea {
-    min-height: 110px;
-    resize: vertical;
-  }
-
-  label {
-    display: block;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-
-  /* 單字列表與歌詞解析 */
   .word-item {
     display: flex;
     align-items: flex-start;
@@ -313,1183 +170,328 @@
     padding: 12px 0;
     border-bottom: 1px solid var(--border);
   }
-
-  .word-item:last-child {
-    border-bottom: none;
-  }
+  .word-item:last-child { border-bottom: none; }
 
   .lyric-line {
-    padding: 11px 12px;
-    border-radius: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
     background: #f8fafc;
     border-left: 3px solid var(--primary);
     margin-bottom: 10px;
   }
+  .lyric-en { font-weight: 700; font-size: 0.98rem; }
+  .lyric-zh { color: #334155; font-size: 0.9rem; margin-top: 2px; }
+  .lyric-note { font-size: 0.82rem; color: #0369a1; margin-top: 6px; background: #e0f2fe; padding: 6px 8px; border-radius: 6px; }
 
-  .lyric-en {
-    font-weight: 700;
-    font-size: 0.98rem;
-    color: var(--text);
-  }
-
-  .lyric-zh {
-    color: #334155;
-    font-size: 0.9rem;
-    margin-top: 3px;
-  }
-
-  .lyric-note {
-    font-size: 0.82rem;
-    color: #0369a1;
-    margin-top: 6px;
-    background: #e0f2fe;
-    padding: 7px 9px;
-    border-radius: 8px;
-  }
-
-  /* 底部 5 分頁導覽列 */
   nav.bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    z-index: 40;
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.98);
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px;
+    z-index: 40;
   }
-
   .nav-btn {
-    background: transparent;
+    background: none;
     border: none;
-    min-height: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 2px;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--muted);
     cursor: pointer;
-    touch-action: manipulation;
-    border-radius: 10px;
+    padding: 4px 0;
   }
+  .nav-btn.active { color: var(--primary); }
+  .nav-btn span.ico { font-size: 1.15rem; }
 
-  .nav-btn.active {
-    color: var(--primary);
-    background: var(--primary-light);
-  }
-
-  .nav-btn span.ico {
-    font-size: 1.15rem;
-    line-height: 1.1;
-  }
-
-  /* 彈出視窗 Modal */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.56);
+    background: rgba(15,23,42,0.55);
     z-index: 60;
     align-items: flex-end;
     justify-content: center;
   }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
+  .modal-backdrop.open { display: flex; }
   .modal-sheet {
-    background: #ffffff;
+    background: #fff;
     width: 100%;
     max-width: 680px;
     border-radius: 20px 20px 0 0;
-    padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
-    max-height: 86vh;
+    padding: 20px 16px 28px;
+    max-height: 85vh;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
-
   .helper-banner {
     background: #fefce8;
     border: 1px solid #fef08a;
     color: #854d0e;
-    padding: 11px 12px;
-    border-radius: 12px;
-    font-size: 0.84rem;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.83rem;
     margin-bottom: 12px;
-  }
-
-  .status-msg {
-    margin-top: 8px;
-    font-size: 0.85rem;
-    color: var(--muted);
-    word-break: break-word;
-  }
-
-  .status-msg.error {
-    color: var(--danger);
-    font-weight: 600;
-  }
-
-  .status-msg.ok {
-    color: var(--success);
-    font-weight: 700;
   }
 </style>
 </head>
 <body>
 
-  <!-- 頂部狀態與快速工具列 -->
-  <header>
-    <div class="brand">📘 WordVibe</div>
-    <div class="stats-pill" title="累積式學習紀錄（無連勝壓力）">
-      <span>📅 <b id="statDays">1</b> 天</span>
-      <span>⏱️ <b id="statTime">0m</b></span>
+<header>
+  <div class="brand">📘 WordVibe</div>
+  <div class="stats-pill">
+    <span>📅 <b id="statDays">1</b> 天</span>
+    <span>⏱️ <b id="statTime">0m</b></span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="icon-btn" id="openDictBtn">🔍 查字</button>
+    <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="設定">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <section id="sec-study" class="section active">
+    <div class="chips" id="categoryChips"></div>
+
+    <div class="card flashcard-box" id="flashcard">
+      <div style="position:absolute; top:12px; left:14px; font-size:0.78rem; color:var(--muted);" id="cardProgress">1 / 1</div>
+      <div style="position:absolute; top:10px; right:12px; display:flex; gap:6px;">
+        <button type="button" class="icon-btn" id="speakCardBtn">🔊 發音</button>
+        <button type="button" class="icon-btn" id="starCardBtn">☆</button>
+      </div>
+
+      <div id="cardPosBadge" class="pos-badge pos-n">n.</div>
+      <div class="flashcard-word" id="cardWord">literature</div>
+      <div class="flashcard-phonetic" id="cardPhonetic">[ˈlɪtərəˌtʃʊr]</div>
+
+      <div id="cardBack" style="display:none; width:100%; border-top:1px dashed var(--border); padding-top:12px; margin-top:6px;">
+        <div class="flashcard-meaning" id="cardMeaning">文學；文學作品</div>
+        <div class="flashcard-example" id="cardExample">Julie studied many great works of literature.</div>
+      </div>
+      <div id="tapHint" style="font-size:0.78rem; color:var(--muted); margin-top:14px;">點擊卡片查看中文與例句</div>
     </div>
-    <div class="header-actions">
-      <button type="button" class="icon-btn" id="openDictBtn">🔍 查字</button>
-      <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="設定">⚙️</button>
+
+    <div class="flashcard-controls">
+      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="prevCardBtn">⬅️ 上一個</button>
+      <button type="button" class="icon-btn primary" style="justify-content:center; padding:12px;" id="flipCardBtn">🔄 翻面</button>
+      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="nextCardBtn">下一個 ➡️</button>
     </div>
-  </header>
 
-  <main>
-    <!-- 1. 背單字分頁 -->
-    <section id="sec-study" class="section active">
-      <div class="chips" id="categoryChips"></div>
-
-      <div class="card flashcard-box" id="flashcard">
-        <div style="position:absolute; top:12px; left:14px; font-size:0.78rem; color:var(--muted);" id="cardProgress">1 / 1</div>
-        <div style="position:absolute; top:10px; right:12px; display:flex; gap:6px;">
-          <button type="button" class="icon-btn" id="speakCardBtn">🔊 發音</button>
-          <button type="button" class="icon-btn" id="starCardBtn" aria-label="收藏">☆</button>
-        </div>
-
-        <div id="cardPosBadge" class="pos-badge pos-n">n.</div>
-        <div class="flashcard-word" id="cardWord">literature</div>
-        <div class="flashcard-phonetic" id="cardPhonetic">[ˈlɪtərəˌtʃʊr]</div>
-
-        <div id="cardBack" style="display:none; width:100%; border-top:1px dashed var(--border); padding-top:12px; margin-top:8px;">
-          <div class="flashcard-meaning" id="cardMeaning">文學；文學作品</div>
-          <div class="flashcard-example" id="cardExample">Julie studied many great works of literature.</div>
-        </div>
-        <div id="tapHint" style="font-size:0.78rem; color:var(--muted); margin-top:14px;">點擊卡片查看中文與例句</div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title">
+        <span>詞性顏色圖例</span>
+        <button type="button" class="icon-btn" id="shuffleCardsBtn">🔀 隨機洗牌</button>
       </div>
-
-      <div class="flashcard-controls">
-        <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="prevCardBtn">⬅️ 上一個</button>
-        <button type="button" class="icon-btn primary" style="justify-content:center; padding:12px;" id="flipCardBtn">🔄 翻面</button>
-        <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="nextCardBtn">下一個 ➡️</button>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="pos-badge pos-n">n. 名詞</span>
+        <span class="pos-badge pos-v">v. 動詞</span>
+        <span class="pos-badge pos-adj">adj. 形容詞</span>
+        <span class="pos-badge pos-adv">adv. 副詞</span>
+        <span class="pos-badge pos-phr">phr. 片語</span>
       </div>
+    </div>
+  </section>
 
-      <div class="card" style="margin-top:14px;">
-        <div class="card-title">
-          <span>詞性顏色圖例</span>
-          <button type="button" class="icon-btn" id="shuffleCardsBtn">🔀 隨機洗牌</button>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <span class="pos-badge pos-n">n. 名詞</span>
-          <span class="pos-badge pos-v">v. 動詞</span>
-          <span class="pos-badge pos-adj">adj. 形容詞</span>
-          <span class="pos-badge pos-adv">adv. 副詞</span>
-          <span class="pos-badge pos-phr">phr. 片語</span>
-        </div>
+  <section id="sec-import" class="section">
+    <div class="card">
+      <div class="card-title">📷 多張圖片批次轉單字卡（AI 辨識）</div>
+      <div id="apiKeyNotice" class="helper-banner">
+        💡 尚未設定 Gemini API Key。設定後即可一次勾選多張單字照片辨識；未設定前仍可使用下方「文字匯入」。
+        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入金鑰</button>
       </div>
+      <label for="imageInput">一次選擇多張單字表、課本頁面照片（建議每次 3～6 張）</label>
+      <input type="file" id="imageInput" accept="image/*" multiple style="margin-bottom:6px;" />
+      <div id="selectedImagesInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">尚未選擇圖片</div>
+      <label for="imgCategoryInput">匯入分類名稱</label>
+      <input type="text" id="imgCategoryInput" value="我的拍照單字" />
+      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ 批次 AI 辨識並建立單字卡</button>
+      <div id="ocrStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
+    </div>
 
-      <div class="card">
-        <div class="card-title"><span>📱 存到手機桌面小撇步</span></div>
-        <p style="font-size:0.84rem; color:var(--muted);">
-          在 Android Chrome 點右上角 <b>「⋮」</b> → <b>「加到主畫面」</b>（或「安裝應用程式」），即可像 App 一樣從桌面一鍵開啟。
-        </p>
-      </div>
-    </section>
-
-    <!-- 2. 匯入分頁 -->
-    <section id="sec-import" class="section">
-      <div class="card">
-        <div class="card-title">📷 拍照 / 圖片自動轉單字卡（AI 辨識）</div>
-        <div id="apiKeyNotice" class="helper-banner">
-          💡 尚未設定免費 Gemini API Key。設定後即可直接拍照辨識單字表；未設定前仍可使用下方「格式文字匯入」。
-          <div><button type="button" class="icon-btn" style="margin-top:8px;" id="noticeSettingsBtn">前往填入免費金鑰</button></div>
-        </div>
-        <label for="imageInput">選擇或拍攝單字表、課本頁面照片</label>
-        <input type="file" id="imageInput" accept="image/*" style="margin-bottom:10px;" />
-        <label for="imgCategoryInput">匯入分類名稱</label>
-        <input type="text" id="imgCategoryInput" value="我的拍照單字" />
-        <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:12px;" id="ocrBtn">✨ AI 辨識圖片並建立單字卡</button>
-        <div id="ocrStatus" class="status-msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📝 貼上文字自動整理單字卡</div>
-        <label for="textCategoryInput">分類名稱</label>
-        <input type="text" id="textCategoryInput" value="自建單字筆記" />
-        <label for="bulkTextInput">貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）</label>
-        <textarea id="bulkTextInput" placeholder="格式範例（每行一筆，免金鑰即可匯入）：
+    <div class="card">
+      <div class="card-title">📝 貼上文字自動整理單字卡</div>
+      <label for="textCategoryInput">分類名稱</label>
+      <input type="text" id="textCategoryInput" value="自建單字筆記" />
+      <label for="bulkTextInput">貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）</label>
+      <textarea id="bulkTextInput" placeholder="格式範例（每行一筆，免金鑰即可匯入）：
 literature - n. 文學
 inspire - v. 啟發；鼓舞
 break away from - phr. 擺脫"></textarea>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="icon-btn" style="justify-content:center; padding:11px;" id="plainImportBtn">📥 格式文字匯入</button>
-          <button type="button" class="icon-btn primary" style="justify-content:center; padding:11px;" id="aiImportBtn">✨ AI 智能整理</button>
-        </div>
-        <div id="textImportStatus" class="status-msg"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="icon-btn" style="justify-content:center; padding:10px;" id="plainImportBtn">📥 格式文字匯入</button>
+        <button type="button" class="icon-btn primary" style="justify-content:center; padding:10px;" id="aiImportBtn">✨ AI 智能整理</button>
       </div>
-    </section>
-
-    <!-- 3. 學歌曲分頁 -->
-    <section id="sec-song" class="section">
-      <div class="card">
-        <div class="card-title">🎵 英文歌曲歌詞與連讀解析</div>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-          輸入歌名或貼上歌詞，自動解析<b>逐句中文翻譯</b>、<b>核心句型</b>、<b>連讀與弱讀技巧</b>，並可一鍵收錄生字。
-        </p>
-        <label for="songTitleInput">歌曲名稱 / 歌手</label>
-        <input type="text" id="songTitleInput" placeholder="例如：Taylor Swift - Cruel Summer" />
-        <label for="songLyricsInput">貼上英文歌詞</label>
-        <textarea id="songLyricsInput" placeholder="貼上你想學的英文歌詞段落..."></textarea>
-        <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:12px;" id="songAnalyzeBtn">🎧 解析翻譯、句型與連讀發音</button>
-        <div id="songStatus" class="status-msg"></div>
-      </div>
-      <div id="songResultArea"></div>
-    </section>
-
-    <!-- 4. 字庫表分頁 -->
-    <section id="sec-list" class="section">
-      <div class="card">
-        <input type="text" id="listSearchInput" placeholder="搜尋英文單字或中文意思..." style="margin-bottom:8px;" />
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.83rem; color:var(--muted);">
-          <span id="listCountText">共 0 個單字</span>
-          <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="onlyStarCheck" /> 只看星號收藏
-          </label>
-        </div>
-      </div>
-      <div class="card" id="wordListContainer"></div>
-    </section>
-
-    <!-- 5. 累積紀錄分頁 -->
-    <section id="sec-stats" class="section">
-      <div class="card">
-        <div class="card-title">📊 累積式學習成就（無連勝壓力）</div>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          每一次打開學習都會默默累積，中斷幾天也不會歸零，照自己的節奏慢慢來。
-        </p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
-          <div style="background:var(--primary-light); padding:16px; border-radius:12px;">
-            <div style="font-size:1.8rem; font-weight:800; color:var(--primary);" id="bigDays">1</div>
-            <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習天數</div>
-          </div>
-          <div style="background:#ecfdf5; padding:16px; border-radius:12px;">
-            <div style="font-size:1.8rem; font-weight:800; color:var(--success);" id="bigHours">0.0 小時</div>
-            <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習總時數</div>
-          </div>
-        </div>
-        <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">
-          已收錄單字總數：<b id="totalWordsStat">0</b> 字｜星號收藏：<b id="starredWordsStat">0</b> 字
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">💾 資料備份與還原</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="icon-btn" style="justify-content:center; padding:11px;" id="exportBackupBtn">📤 匯出學習資料</button>
-          <button type="button" class="icon-btn" style="justify-content:center; padding:11px;" id="resetDemoBtn">🔄 還原預設字庫</button>
-        </div>
-        <div id="backupStatus" class="status-msg"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 底部 5 分頁導覽列 -->
-  <nav class="bottom-nav" aria-label="主導覽列">
-    <button type="button" class="nav-btn active" data-tab="study"><span class="ico">🃏</span><span>背單字</span></button>
-    <button type="button" class="nav-btn" data-tab="import"><span class="ico">📷</span><span>匯入</span></button>
-    <button type="button" class="nav-btn" data-tab="song"><span class="ico">🎵</span><span>學歌曲</span></button>
-    <button type="button" class="nav-btn" data-tab="list"><span class="ico">📚</span><span>字庫表</span></button>
-    <button type="button" class="nav-btn" data-tab="stats"><span class="ico">📈</span><span>累積紀錄</span></button>
-  </nav>
-
-  <!-- 即時查字彈窗 -->
-  <div class="modal-backdrop" id="dictModal">
-    <div class="modal-sheet">
-      <div class="card-title">
-        <span>🔍 內建即時字典與翻譯</span>
-        <button type="button" class="icon-btn" id="closeDictBtn">✕</button>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="dictQueryInput" placeholder="輸入英文單字、片語或句子..." style="margin:0;" />
-        <button type="button" class="icon-btn primary" id="dictSearchBtn">查詢</button>
-      </div>
-      <div id="dictResultBox" style="margin-top:14px; font-size:0.92rem;"></div>
+      <div id="textImportStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Gemini API Key 設定彈窗 -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-sheet">
-      <div class="card-title">
-        <span>⚙️ AI 功能設定（免費 Google AI Studio）</span>
-        <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
-      </div>
+  <section id="sec-song" class="section">
+    <div class="card">
+      <div class="card-title">🎵 英文歌曲歌詞與連讀解析</div>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-        前往 <b>aistudio.google.com</b> 免費建立一組 API Key 並貼在下方，即可啟用拍照辨識單字與歌曲連讀解析。金鑰僅保存在這台裝置的瀏覽器中。
+        輸入歌名或貼上歌詞，自動解析<b>逐句中文翻譯</b>、<b>核心句型</b>，以及唱歌時的<b>連讀與弱讀技巧</b>。
       </p>
-      <label for="apiKeyInput">Gemini API Key</label>
-      <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的金鑰..." />
-      <div id="settingsStatus" class="status-msg ok"></div>
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <button type="button" class="icon-btn primary" style="flex:1; justify-content:center; padding:11px;" id="saveApiKeyBtn">儲存金鑰</button>
-        <button type="button" class="icon-btn" style="padding:11px;" id="clearApiKeyBtn">清除</button>
+      <label for="songTitleInput">歌曲名稱 / 歌手</label>
+      <input type="text" id="songTitleInput" placeholder="例如：Taylor Swift - Cruel Summer" />
+      <label for="songLyricsInput">貼上英文歌詞</label>
+      <textarea id="songLyricsInput" placeholder="貼上你想學的英文歌詞段落..."></textarea>
+      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="songAnalyzeBtn">🎧 解析翻譯、句型與連讀發音</button>
+      <div id="songStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
+    </div>
+    <div id="songResultArea"></div>
+  </section>
+
+  <section id="sec-list" class="section">
+    <div class="card">
+      <input type="text" id="listSearchInput" placeholder="搜尋英文單字或中文意思..." style="margin-bottom:8px;" />
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
+        <span id="listCountText">共 0 個單字</span>
+        <label style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="onlyStarCheck" /> 只看星號收藏
+        </label>
       </div>
     </div>
+    <div class="card" id="wordListContainer"></div>
+  </section>
+
+  <section id="sec-stats" class="section">
+    <div class="card">
+      <div class="card-title">📊 累積式學習成就（無連勝壓力）</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
+        <div style="background:var(--primary-light); padding:16px; border-radius:12px;">
+          <div style="font-size:1.8rem; font-weight:800; color:var(--primary);" id="bigDays">1</div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習天數</div>
+        </div>
+        <div style="background:#ecfdf5; padding:16px; border-radius:12px;">
+          <div style="font-size:1.8rem; font-weight:800; color:var(--success);" id="bigHours">0.0 小時</div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習總時數</div>
+        </div>
+      </div>
+      <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">
+        已收錄單字總數：<b id="totalWordsStat">0</b> 字｜星號收藏：<b id="starredWordsStat">0</b> 字
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 資料備份與還原</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="icon-btn" style="justify-content:center;" id="exportBackupBtn">📤 匯出學習資料</button>
+        <button type="button" class="icon-btn" style="justify-content:center;" id="resetDemoBtn">🔄 還原預設字庫</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="study"><span class="ico">🃏</span><span>背單字</span></button>
+  <button type="button" class="nav-btn" data-tab="import"><span class="ico">📷</span><span>匯入</span></button>
+  <button type="button" class="nav-btn" data-tab="song"><span class="ico">🎵</span><span>學歌曲</span></button>
+  <button type="button" class="nav-btn" data-tab="list"><span class="ico">📚</span><span>字庫表</span></button>
+  <button type="button" class="nav-btn" data-tab="stats"><span class="ico">📈</span><span>累積紀錄</span></button>
+</nav>
+
+<div class="modal-backdrop" id="dictModal">
+  <div class="modal-sheet">
+    <div class="card-title">
+      <span>🔍 內建即時字典與翻譯</span>
+      <button type="button" class="icon-btn" id="closeDictBtn">✕</button>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="dictQueryInput" placeholder="輸入英文單字、片語或句子..." style="margin:0;" />
+      <button type="button" class="icon-btn primary" id="dictSearchBtn">查詢</button>
+    </div>
+    <div id="dictResultBox" style="margin-top:14px; font-size:0.92rem;"></div>
   </div>
+</div>
 
-  <script>
-    (function () {
-      "use strict";
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-sheet">
+    <div class="card-title">
+      <span>⚙️ AI 功能設定（Gemini 3.5 Flash-Lite）</span>
+      <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），使用 <b>gemini-3.5-flash-lite</b> 與 Interactions API 進行多圖辨識與歌曲連讀解析。
+    </p>
+    <label for="apiKeyInput">Gemini API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="貼上你的 API Key..." />
+    <div id="settingsStatus" style="font-size:0.84rem; color:var(--success); margin-bottom:8px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="icon-btn primary" style="flex:1; justify-content:center;" id="saveApiKeyBtn">儲存金鑰</button>
+      <button type="button" class="icon-btn" id="clearApiKeyBtn">清除</button>
+    </div>
+  </div>
+</div>
 
-      // 預設單字庫（涵蓋名詞、動詞、形容詞、副詞、片語）
-      const DEFAULT_WORDS = [
-        { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
-        { id: 2, word: "passion", phonetic: "[ˈpæʃən]", pos: "n.", meaning: "強烈愛好；熱情", example: "Roger has a passion for rock music.", category: "課本精選", starred: false },
-        { id: 3, word: "inspire", phonetic: "[ɪnˈspaɪr]", pos: "v.", meaning: "啟發；給予靈感；鼓舞", example: "Carla's speech inspired Dee to donate money.", category: "課本精選", starred: false },
-        { id: 4, word: "cease", phonetic: "[sis]", pos: "v.", meaning: "停止", example: "When the machine ceased working, I had to get it fixed.", category: "課本精選", starred: false },
-        { id: 5, word: "break away from", phonetic: "[brek əˈwe frʌm]", pos: "phr.", meaning: "擺脫；脫離", example: "Hank broke away from his old company.", category: "課本精選", starred: false },
-        { id: 6, word: "wisdom", phonetic: "[ˈwɪzdəm]", pos: "n.", meaning: "智慧", example: "One of the advantages of getting older is gaining wisdom.", category: "課本精選", starred: false },
-        { id: 7, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競爭對手；比賽", example: "Ken won first place in the painting competition.", category: "課本精選", starred: false },
-        { id: 8, word: "marvelous", phonetic: "[ˈmɑrvləs]", pos: "adj.", meaning: "很棒的；驚人的", example: "The weather on her birthday was marvelous.", category: "課本精選", starred: false },
-        { id: 9, word: "consist of", phonetic: "[kənˈsɪst ʌv]", pos: "phr.", meaning: "由……構成、組成", example: "Ted's favorite sandwich consists of bread, bacon, and lettuce.", category: "課本精選", starred: false },
-        { id: 10, word: "normally", phonetic: "[ˈnɔrməli]", pos: "adv.", meaning: "通常地；正常地", example: "Ladybugs normally live one year.", category: "課本精選", starred: false },
-        { id: 11, word: "vibe", phonetic: "[vaɪb]", pos: "n.", meaning: "氛圍；感覺", example: "This coffee shop has a really relaxing vibe.", category: "日常與歌詞常用", starred: false },
-        { id: 12, word: "figure out", phonetic: "[ˈfɪgjɚ aʊt]", pos: "phr.", meaning: "想出；弄明白", example: "I'm trying to figure out how this app works.", category: "日常與歌詞常用", starred: false }
-      ];
+<script>
+(function() {
+  try {
+    const MODEL_ID = "gemini-3.5-flash-lite";
+    const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-      // 安全的 localStorage 包裝，避免無痕或受限環境丟出例外
-      function getStore(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (err) {
-          return null;
-        }
+    const DEFAULT_WORDS = [
+      { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
+      { id: 2, word: "passion", phonetic: "[ˈpæʃən]", pos: "n.", meaning: "強烈愛好；熱情", example: "Roger has a passion for rock music.", category: "課本精選", starred: false },
+      { id: 3, word: "inspire", phonetic: "[ɪnˈspaɪr]", pos: "v.", meaning: "啟發；給予靈感；鼓舞", example: "Carla's speech inspired Dee to donate money.", category: "課本精選", starred: false },
+      { id: 4, word: "cease", phonetic: "[sis]", pos: "v.", meaning: "停止", example: "When the machine ceased working, I had to get it fixed.", category: "課本精選", starred: false },
+      { id: 5, word: "break away from", phonetic: "[brek əˈwe frʌm]", pos: "phr.", meaning: "擺脫；脫離", example: "Hank broke away from his old company.", category: "課本精選", starred: false },
+      { id: 6, word: "wisdom", phonetic: "[ˈwɪzdəm]", pos: "n.", meaning: "智慧", example: "One of the advantages of getting older is gaining wisdom.", category: "課本精選", starred: false },
+      { id: 7, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競爭對手；比賽", example: "Ken won first place in the painting competition.", category: "課本精選", starred: false },
+      { id: 8, word: "marvelous", phonetic: "[ˈmɑrvləs]", pos: "adj.", meaning: "很棒的；驚人的", example: "The weather on her birthday was marvelous.", category: "課本精選", starred: false },
+      { id: 9, word: "consist of", phonetic: "[kənˈsɪst ʌv]", pos: "phr.", meaning: "由……構成、組成", example: "Ted's favorite sandwich consists of bread, bacon, and lettuce.", category: "課本精選", starred: false },
+      { id: 10, word: "normally", phonetic: "[ˈnɔrməli]", pos: "adv.", meaning: "通常地；正常地", example: "Ladybugs normally live one year.", category: "課本精選", starred: false },
+      { id: 11, word: "vibe", phonetic: "[vaɪb]", pos: "n.", meaning: "氛圍；感覺", example: "This coffee shop has a really relaxing vibe.", category: "日常與歌詞常用", starred: false },
+      { id: 12, word: "figure out", phonetic: "[ˈfɪgjɚ aʊt]", pos: "phr.", meaning: "想出；弄明白", example: "I'm trying to figure out how this app works.", category: "日常與歌詞常用", starred: false }
+    ];
+
+    function getStore(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function setStore(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function delStore(key) {
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    let words = DEFAULT_WORDS.slice();
+    try {
+      const saved = JSON.parse(getStore("wv_words") || "null");
+      if (Array.isArray(saved) && saved.length > 0) words = saved;
+    } catch (e) {}
+
+    let stats = { days: [], totalSeconds: 0 };
+    try {
+      const savedStats = JSON.parse(getStore("wv_stats") || "null");
+      if (savedStats && Array.isArray(savedStats.days)) {
+        stats = { days: savedStats.days, totalSeconds: Number(savedStats.totalSeconds) || 0 };
       }
+    } catch (e) {}
 
-      function setStore(key, val) {
-        try {
-          window.localStorage.setItem(key, val);
-          return true;
-        } catch (err) {
-          return false;
-        }
-      }
+    let currentCategory = "全部";
+    let currentIndex = 0;
+    let isFlipped = false;
 
-      function delStore(key) {
-        try {
-          window.localStorage.removeItem(key);
-        } catch (err) {}
-      }
-
-      function byId(id) {
-        return document.getElementById(id);
-      }
-
-      function setStatus(el, msg, type) {
-        if (!el) return;
-        el.textContent = msg || "";
-        el.className = "status-msg" + (type ? " " + type : "");
-      }
-
-      // 初始化單字庫與累積紀錄
-      let words = DEFAULT_WORDS.map(item => ({ ...item }));
-      try {
-        const savedWords = JSON.parse(getStore("wv_words") || "null");
-        if (Array.isArray(savedWords) && savedWords.length > 0) {
-          words = savedWords;
-        }
-      } catch (err) {
-        words = DEFAULT_WORDS.map(item => ({ ...item }));
-      }
-
-      let stats = { days: [], totalSeconds: 0 };
-      try {
-        const savedStats = JSON.parse(getStore("wv_stats") || "null");
-        if (savedStats && Array.isArray(savedStats.days)) {
-          stats = {
-            days: savedStats.days.filter(Boolean),
-            totalSeconds: Math.max(0, Number(savedStats.totalSeconds) || 0)
-          };
-        }
-      } catch (err) {
-        stats = { days: [], totalSeconds: 0 };
-      }
-
-      let currentCategory = "全部";
-      let currentIndex = 0;
-      let isFlipped = false;
-
-      function saveWords() {
-        setStore("wv_words", JSON.stringify(words));
-        updateStatsUI();
-      }
-
-      function saveStats() {
-        setStore("wv_stats", JSON.stringify(stats));
-      }
-
-      function updateStatsUI() {
-        const dayCount = Math.max(1, stats.days.length);
-        const mins = Math.floor(stats.totalSeconds / 60);
-        const hours = (stats.totalSeconds / 3600).toFixed(1);
-
-        if (byId("statDays")) byId("statDays").textContent = String(dayCount);
-        if (byId("statTime")) byId("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
-        if (byId("bigDays")) byId("bigDays").textContent = String(dayCount);
-        if (byId("bigHours")) byId("bigHours").textContent = `${hours} 小時`;
-        if (byId("totalWordsStat")) byId("totalWordsStat").textContent = String(words.length);
-        if (byId("starredWordsStat")) byId("starredWordsStat").textContent = String(words.filter(w => w.starred).length);
-      }
-
-      // 紀錄今日造訪天數與背景累積秒數
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        if (!stats.days.includes(today)) {
-          stats.days.push(today);
-          saveStats();
-        }
-        updateStatsUI();
-        window.setInterval(() => {
-          if (!document.hidden) {
-            stats.totalSeconds += 1;
-            if (stats.totalSeconds % 10 === 0) saveStats();
-            updateStatsUI();
-          }
-        }, 1000);
-      } catch (err) {
-        updateStatsUI();
-      }
-
-      function getPosClass(pos) {
-        const p = String(pos || "").toLowerCase();
-        if (p.includes("adj")) return "pos-adj";
-        if (p.includes("adv")) return "pos-adv";
-        if (p.includes("phr")) return "pos-phr";
-        if (p.startsWith("v")) return "pos-v";
-        if (p.startsWith("n")) return "pos-n";
-        return "pos-other";
-      }
-
-      function getFilteredWords() {
-        if (currentCategory === "全部") return words;
-        if (currentCategory === "★ 收藏") return words.filter(w => Boolean(w.starred));
-        return words.filter(w => w.category === currentCategory);
-      }
-
-      function renderCategories() {
-        const container = byId("categoryChips");
-        if (!container) return;
-        const uniqueCats = Array.from(new Set(words.map(w => w.category || "未分類")));
-        const cats = ["全部", "★ 收藏", ...uniqueCats];
-        container.innerHTML = "";
-
-        cats.forEach(cat => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "chip" + (cat === currentCategory ? " active" : "");
-          btn.textContent = cat;
-          bindTap(btn, () => {
-            currentCategory = cat;
-            currentIndex = 0;
-            isFlipped = false;
-            renderCategories();
-            renderFlashcard();
-          });
-          container.appendChild(btn);
-        });
-      }
-
-      function renderFlashcard() {
-        const list = getFilteredWords();
-        if (!list.length) {
-          if (byId("cardProgress")) byId("cardProgress").textContent = "0 / 0";
-          if (byId("cardPosBadge")) {
-            byId("cardPosBadge").textContent = "提示";
-            byId("cardPosBadge").className = "pos-badge pos-other";
-          }
-          if (byId("cardWord")) byId("cardWord").textContent = "此分類尚無單字";
-          if (byId("cardPhonetic")) byId("cardPhonetic").textContent = "";
-          if (byId("cardBack")) byId("cardBack").style.display = "none";
-          if (byId("tapHint")) byId("tapHint").style.display = "none";
-          return;
-        }
-
-        if (currentIndex >= list.length) currentIndex = 0;
-        if (currentIndex < 0) currentIndex = list.length - 1;
-
-        const item = list[currentIndex];
-        if (byId("cardProgress")) byId("cardProgress").textContent = `${currentIndex + 1} / ${list.length} · ${item.category || "未分類"}`;
-        if (byId("cardPosBadge")) {
-          byId("cardPosBadge").textContent = item.pos || "word";
-          byId("cardPosBadge").className = `pos-badge ${getPosClass(item.pos)}`;
-        }
-        if (byId("cardWord")) byId("cardWord").textContent = item.word || "";
-        if (byId("cardPhonetic")) byId("cardPhonetic").textContent = item.phonetic || "";
-        if (byId("cardMeaning")) byId("cardMeaning").textContent = item.meaning || "";
-        if (byId("cardExample")) byId("cardExample").textContent = item.example || "";
-        if (byId("starCardBtn")) byId("starCardBtn").textContent = item.starred ? "★" : "☆";
-        if (byId("cardBack")) byId("cardBack").style.display = isFlipped ? "block" : "none";
-        if (byId("tapHint")) byId("tapHint").style.display = isFlipped ? "none" : "block";
-      }
-
-      // 英文發音（Web Speech API）
-      function speakText(text) {
-        try {
-          if (!text || !("speechSynthesis" in window)) return;
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(String(text));
-          utter.lang = "en-US";
-          utter.rate = 0.92;
-          window.speechSynthesis.speak(utter);
-        } catch (err) {
-          // 忽略部分行動裝置不支援語音合成時的錯誤
-        }
-      }
-
-      function switchTab(tabName) {
-        document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
-        const target = byId(`sec-${tabName}`);
-        if (target) target.classList.add("active");
-
-        document.querySelectorAll(".nav-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-        });
-
-        if (tabName === "list") renderWordList();
-        if (tabName === "stats") updateStatsUI();
-      }
-
-      function renderWordList() {
-        const q = (byId("listSearchInput")?.value || "").trim().toLowerCase();
-        const onlyStar = Boolean(byId("onlyStarCheck")?.checked);
-
-        const filtered = words.filter(w => {
-          if (onlyStar && !w.starred) return false;
-          if (!q) return true;
-          return String(w.word || "").toLowerCase().includes(q) ||
-                 String(w.meaning || "").toLowerCase().includes(q);
-        });
-
-        if (byId("listCountText")) {
-          byId("listCountText").textContent = `顯示 ${filtered.length} / 共 ${words.length} 個單字`;
-        }
-
-        const container = byId("wordListContainer");
-        if (!container) return;
-        container.innerHTML = "";
-
-        if (!filtered.length) {
-          container.innerHTML = `<div style="color:var(--muted); text-align:center; padding:18px;">找不到符合的單字</div>`;
-          return;
-        }
-
-        filtered.forEach(w => {
-          const row = document.createElement("div");
-          row.className = "word-item";
-          row.innerHTML = `
-            <div style="flex:1; min-width:0;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <b style="font-size:1.05rem;">${escapeHtml(w.word)}</b>
-                <span class="pos-badge ${getPosClass(w.pos)}">${escapeHtml(w.pos || "word")}</span>
-                <span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(w.category || "")}</span>
-              </div>
-              <div style="color:var(--primary); font-weight:700; font-size:0.92rem; margin-top:3px;">${escapeHtml(w.meaning || "")}</div>
-              ${w.example ? `<div style="color:var(--muted); font-size:0.82rem; margin-top:2px;">${escapeHtml(w.example)}</div>` : ""}
-            </div>
-            <div style="display:flex; gap:4px; flex-shrink:0;"></div>
-          `;
-
-          const actionBox = row.lastElementChild;
-          const spkBtn = document.createElement("button");
-          spkBtn.type = "button";
-          spkBtn.className = "icon-btn";
-          spkBtn.textContent = "🔊";
-          bindTap(spkBtn, () => speakText(w.word));
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "icon-btn";
-          delBtn.textContent = "🗑️";
-          bindTap(delBtn, () => {
-            words = words.filter(item => item.id !== w.id);
-            saveWords();
-            renderCategories();
-            renderWordList();
-            renderFlashcard();
-          });
-
-          actionBox.appendChild(spkBtn);
-          actionBox.appendChild(delBtn);
-          container.appendChild(row);
-        });
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function getApiKey() {
-        return (getStore("wv_gemini_key") || "").trim();
-      }
-
-      function updateApiNotice() {
-        const notice = byId("apiKeyNotice");
-        if (notice) notice.style.display = getApiKey() ? "none" : "block";
-      }
-
-      function openModal(modalId) {
-        const modal = byId(modalId);
-        if (modal) modal.classList.add("open");
-      }
-
-      function closeModal(modalId) {
-        const modal = byId(modalId);
-        if (modal) modal.classList.remove("open");
-      }
-
-      async function callGemini(parts) {
-        const key = getApiKey();
-        if (!key) {
-          throw new Error("請先點右上角 ⚙️ 填入免費的 Gemini API Key");
-        }
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || "Gemini API 回應失敗，請檢查金鑰與網路");
-        }
-        return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      }
-
-      function extractJson(rawText) {
-        const cleaned = String(rawText || "").replace(/```json|```/gi, "").trim();
-        const arrMatch = cleaned.match(/\[[\s\S]*\]/);
-        if (arrMatch) return JSON.parse(arrMatch[0]);
-        const objMatch = cleaned.match(/\{[\s\S]*\}/);
-        if (objMatch) return JSON.parse(objMatch[0]);
-        return JSON.parse(cleaned);
-      }
-
-      // 高可靠觸控與點擊綁定（避免行動裝置重複觸發或阻擋捲動）
-      function bindTap(element, handler) {
-        if (!element || typeof handler !== "function") return;
-        let touchMoved = false;
-        let lastTouchTime = 0;
-
-        element.addEventListener("touchstart", () => {
-          touchMoved = false;
-        }, { passive: true });
-
-        element.addEventListener("touchmove", () => {
-          touchMoved = true;
-        }, { passive: true });
-
-        element.addEventListener("touchend", (e) => {
-          if (touchMoved) return;
-          lastTouchTime = Date.now();
-          e.preventDefault();
-          handler(e);
-        }, { passive: false });
-
-        element.addEventListener("click", (e) => {
-          if (Date.now() - lastTouchTime < 450) return;
-          handler(e);
-        });
-      }
-
-      function bindAllEvents() {
-        // 設定彈窗
-        bindTap(byId("openSettingsBtn"), () => {
-          if (byId("apiKeyInput")) byId("apiKeyInput").value = getApiKey();
-          setStatus(byId("settingsStatus"), "", "");
-          openModal("settingsModal");
-        });
-
-        bindTap(byId("noticeSettingsBtn"), () => {
-          if (byId("apiKeyInput")) byId("apiKeyInput").value = getApiKey();
-          setStatus(byId("settingsStatus"), "", "");
-          openModal("settingsModal");
-        });
-
-        bindTap(byId("closeSettingsBtn"), () => closeModal("settingsModal"));
-
-        byId("settingsModal")?.addEventListener("click", (e) => {
-          if (e.target === e.currentTarget) closeModal("settingsModal");
-        });
-
-        bindTap(byId("saveApiKeyBtn"), () => {
-          const val = (byId("apiKeyInput")?.value || "").trim();
-          setStore("wv_gemini_key", val);
-          updateApiNotice();
-          setStatus(byId("settingsStatus"), val ? "✅ Gemini API Key 已儲存！" : "已清空金鑰", "ok");
-          window.setTimeout(() => closeModal("settingsModal"), 450);
-        });
-
-        bindTap(byId("clearApiKeyBtn"), () => {
-          delStore("wv_gemini_key");
-          if (byId("apiKeyInput")) byId("apiKeyInput").value = "";
-          setStatus(byId("settingsStatus"), "已清除 API Key", "ok");
-          updateApiNotice();
-        });
-
-        // 即時查字彈窗
-        bindTap(byId("openDictBtn"), () => {
-          openModal("dictModal");
-          window.setTimeout(() => byId("dictQueryInput")?.focus(), 120);
-        });
-
-        bindTap(byId("closeDictBtn"), () => closeModal("dictModal"));
-
-        byId("dictModal")?.addEventListener("click", (e) => {
-          if (e.target === e.currentTarget) closeModal("dictModal");
-        });
-
-        const runDictQuery = async () => {
-          const q = (byId("dictQueryInput")?.value || "").trim();
-          const box = byId("dictResultBox");
-          if (!q || !box) return;
-          box.innerHTML = `<span style="color:var(--muted);">查詢中...</span>`;
-
-          try {
-            let entry = { word: q, phonetic: "", pos: "word", meaning: "", example: "" };
-            if (getApiKey()) {
-              const prompt = `請翻譯並解析「${q}」，回傳純 JSON（不要 markdown）：{"word":"${q}","phonetic":"音標","pos":"n./v./adj./adv./phr.","meaning":"繁體中文解釋","example":"實用英文例句"}`;
-              const raw = await callGemini([{ text: prompt }]);
-              entry = extractJson(raw);
-            } else {
-              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|zh-TW`);
-              const data = await res.json();
-              entry.meaning = data.responseData?.translatedText || "查無翻譯";
-              try {
-                const dRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q)}`);
-                if (dRes.ok) {
-                  const dJson = await dRes.json();
-                  entry.phonetic = dJson[0]?.phonetic || "";
-                  entry.pos = dJson[0]?.meanings?.[0]?.partOfSpeech || "word";
-                  entry.example = dJson[0]?.meanings?.[0]?.definitions?.[0]?.example || "";
-                }
-              } catch (ignore) {}
-            }
-
-            box.innerHTML = `
-              <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div>
-                    <b style="font-size:1.12rem;">${escapeHtml(entry.word || q)}</b>
-                    <span class="pos-badge ${getPosClass(entry.pos)}">${escapeHtml(entry.pos || "word")}</span>
-                    <span style="color:var(--muted); font-size:0.86rem;">${escapeHtml(entry.phonetic || "")}</span>
-                  </div>
-                </div>
-                <div style="color:var(--primary); font-weight:700; margin:6px 0;">${escapeHtml(entry.meaning || "")}</div>
-                ${entry.example ? `<div style="font-size:0.85rem; color:var(--muted);">${escapeHtml(entry.example)}</div>` : ""}
-              </div>
-            `;
-
-            const headerRow = box.firstElementChild.firstElementChild;
-            const spkBtn = document.createElement("button");
-            spkBtn.type = "button";
-            spkBtn.className = "icon-btn";
-            spkBtn.textContent = "🔊";
-            bindTap(spkBtn, () => speakText(entry.word || q));
-            headerRow.appendChild(spkBtn);
-
-            const addBtn = document.createElement("button");
-            addBtn.type = "button";
-            addBtn.className = "icon-btn primary";
-            addBtn.style.marginTop = "10px";
-            addBtn.style.width = "100%";
-            addBtn.style.justifyContent = "center";
-            addBtn.textContent = "+ 加入我的單字卡";
-            bindTap(addBtn, () => {
-              words.unshift({
-                id: Date.now() + Math.random(),
-                word: String(entry.word || q).trim(),
-                phonetic: String(entry.phonetic || "").trim(),
-                pos: String(entry.pos || "word").trim(),
-                meaning: String(entry.meaning || "").trim(),
-                example: String(entry.example || "").trim(),
-                category: "字典隨手查",
-                starred: false
-              });
-              saveWords();
-              renderCategories();
-              renderFlashcard();
-              addBtn.textContent = "✅ 已加入單字卡";
-            });
-            box.firstElementChild.appendChild(addBtn);
-          } catch (err) {
-            box.innerHTML = `<span style="color:var(--danger); font-weight:600;">查詢失敗：${escapeHtml(err.message)}</span>`;
-          }
-        };
-
-        bindTap(byId("dictSearchBtn"), runDictQuery);
-        byId("dictQueryInput")?.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") runDictQuery();
-        });
-
-        // 單字卡互動
-        bindTap(byId("flashcard"), () => {
-          isFlipped = !isFlipped;
-          renderFlashcard();
-        });
-
-        bindTap(byId("flipCardBtn"), () => {
-          isFlipped = !isFlipped;
-          renderFlashcard();
-        });
-
-        bindTap(byId("prevCardBtn"), () => {
-          currentIndex -= 1;
-          isFlipped = false;
-          renderFlashcard();
-        });
-
-        bindTap(byId("nextCardBtn"), () => {
-          currentIndex += 1;
-          isFlipped = false;
-          renderFlashcard();
-        });
-
-        bindTap(byId("shuffleCardsBtn"), () => {
-          words.sort(() => Math.random() - 0.5);
-          currentIndex = 0;
-          isFlipped = false;
-          renderFlashcard();
-        });
-
-        bindTap(byId("speakCardBtn"), (e) => {
-          e.stopPropagation();
-          const list = getFilteredWords();
-          if (list[currentIndex]) speakText(list[currentIndex].word);
-        });
-
-        bindTap(byId("starCardBtn"), (e) => {
-          e.stopPropagation();
-          const list = getFilteredWords();
-          if (list[currentIndex]) {
-            list[currentIndex].starred = !list[currentIndex].starred;
-            saveWords();
-            renderFlashcard();
-          }
-        });
-
-        // 底部 5 分頁導覽
-        document.querySelectorAll(".nav-btn").forEach(btn => {
-          bindTap(btn, () => {
-            const tab = btn.getAttribute("data-tab");
-            if (tab) switchTab(tab);
-          });
-        });
-
-        // 文字格式匯入（免金鑰）
-        bindTap(byId("plainImportBtn"), () => {
-          const text = (byId("bulkTextInput")?.value || "").trim();
-          const cat = (byId("textCategoryInput")?.value || "").trim() || "自建單字筆記";
-          const statusEl = byId("textImportStatus");
-          if (!text) {
-            setStatus(statusEl, "請先貼上單字清單", "error");
-            return;
-          }
-
-          let added = 0;
-          text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach(line => {
-            const parts = line.split(/\s*[-–—:：]\s*/);
-            if (parts.length >= 2) {
-              const word = parts[0].trim();
-              let rest = parts.slice(1).join(" - ").trim();
-              let pos = "word";
-              const posMatch = rest.match(/^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|phr\.|prep\.|conj\.)\s*/i);
-              if (posMatch) {
-                pos = posMatch[1].toLowerCase();
-                rest = rest.slice(posMatch[0].length).trim();
-              }
-              words.unshift({
-                id: Date.now() + Math.random(),
-                word,
-                phonetic: "",
-                pos,
-                meaning: rest,
-                example: "",
-                category: cat,
-                starred: false
-              });
-              added++;
-            }
-          });
-
-          saveWords();
-          renderCategories();
-          renderFlashcard();
-          if (added > 0) {
-            setStatus(statusEl, `✅ 已匯入 ${added} 個單字到「${cat}」`, "ok");
-          } else {
-            setStatus(statusEl, "⚠️ 未偵測到「單字 - 中文」格式，若貼的是文章請改按「AI 智能整理」", "error");
-          }
-        });
-
-        // AI 文字萃取匯入
-        bindTap(byId("aiImportBtn"), async () => {
-          const text = (byId("bulkTextInput")?.value || "").trim();
-          const cat = (byId("textCategoryInput")?.value || "").trim() || "AI 萃取單字";
-          const statusEl = byId("textImportStatus");
-          if (!text) {
-            setStatus(statusEl, "請先輸入英文單字或段落", "error");
-            return;
-          }
-
-          try {
-            setStatus(statusEl, "AI 正在整理重點單字...", "");
-            const raw = await callGemini([
-              { text: `請從以下內容萃取出實用的英文單字與片語，回傳純 JSON 陣列（不要 markdown）：[{"word":"","phonetic":"","pos":"n./v./adj./adv./phr.","meaning":"繁體中文","example":"簡短英文例句"}]。內容：\n${text}` }
-            ]);
-            const arr = extractJson(raw);
-            let added = 0;
-            if (Array.isArray(arr)) {
-              arr.forEach(item => {
-                if (item && item.word && item.meaning) {
-                  words.unshift({
-                    id: Date.now() + Math.random(),
-                    word: String(item.word).trim(),
-                    phonetic: String(item.phonetic || "").trim(),
-                    pos: String(item.pos || "word").trim(),
-                    meaning: String(item.meaning).trim(),
-                    example: String(item.example || "").trim(),
-                    category: cat,
-                    starred: false
-                  });
-                  added++;
-                }
-              });
-            }
-            saveWords();
-            renderCategories();
-            renderFlashcard();
-            setStatus(statusEl, `✅ AI 已匯入 ${added} 個單字到「${cat}」`, "ok");
-          } catch (err) {
-            setStatus(statusEl, `❌ ${err.message}`, "error");
-          }
-        });
-
-        // 圖片 / 拍照 AI 辨識
-        bindTap(byId("ocrBtn"), async () => {
-          const fileInput = byId("imageInput");
-          const statusEl = byId("ocrStatus");
-          const cat = (byId("imgCategoryInput")?.value || "").trim() || "我的拍照單字";
-          const file = fileInput?.files?.[0];
-
-          if (!file) {
-            setStatus(statusEl, "請先選擇或拍攝一張單字照片", "error");
-            return;
-          }
-
-          try {
-            setStatus(statusEl, "AI 正在辨識圖片中的單字...", "");
-            const base64 = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result).split(",")[1]);
-              reader.onerror = () => reject(new Error("讀取圖片失敗"));
-              reader.readAsDataURL(file);
-            });
-
-            const raw = await callGemini([
-              { text: `請辨識圖片中的英文單字或片語，回傳純 JSON 陣列（不要 markdown）：[{"word":"","phonetic":"","pos":"n./v./adj./adv./phr.","meaning":"繁體中文","example":"簡短英文例句"}]` },
-              { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } }
-            ]);
-            const arr = extractJson(raw);
-            let added = 0;
-            if (Array.isArray(arr)) {
-              arr.forEach(item => {
-                if (item && item.word && item.meaning) {
-                  words.unshift({
-                    id: Date.now() + Math.random(),
-                    word: String(item.word).trim(),
-                    phonetic: String(item.phonetic || "").trim(),
-                    pos: String(item.pos || "word").trim(),
-                    meaning: String(item.meaning).trim(),
-                    example: String(item.example || "").trim(),
-                    category: cat,
-                    starred: false
-                  });
-                  added++;
-                }
-              });
-            }
-            saveWords();
-            renderCategories();
-            renderFlashcard();
-            setStatus(statusEl, `✅ 已從圖片匯入 ${added} 個單字到「${cat}」`, "ok");
-          } catch (err) {
-            setStatus(statusEl, `❌ ${err.message}`, "error");
-          }
-        });
-
-        // 歌曲逐句翻譯、句型與連讀解析
-        bindTap(byId("songAnalyzeBtn"), async () => {
-          const title = (byId("songTitleInput")?.value || "").trim();
-          const lyrics = (byId("songLyricsInput")?.value || "").trim();
-          const statusEl = byId("songStatus");
-          const area = byId("songResultArea");
-
-          if (!title && !lyrics) {
-            setStatus(statusEl, "請輸入歌名或貼上一段英文歌詞", "error");
-            return;
-          }
-
-          try {
-            setStatus(statusEl, "正在解析翻譯、句型與連讀發音...", "");
-            const prompt = `請解析以下歌曲的逐句中文翻譯、核心句型與連讀/弱讀技巧，並挑出重點單字，回傳純 JSON 物件（不要 markdown）：
-{
-  "songTitle": "${title || "歌曲學習"}",
-  "lines": [
-    { "en": "英文歌詞句", "zh": "繁體中文翻譯", "linkingAndGrammar": "連讀/弱讀/縮讀發音與句型解析" }
-  ],
-  "vocab": [
-    { "word": "重點單字或片語", "pos": "n./v./adj./adv./phr.", "meaning": "中文意思", "example": "例句" }
-  ]
-}
-歌名：${title || "未指定"}
-歌詞：${lyrics || "請依歌名挑選代表段落解析"}`;
-
-            const raw = await callGemini([{ text: prompt }]);
-            const data = extractJson(raw);
-            setStatus(statusEl, "", "");
-            if (!area) return;
-            area.innerHTML = "";
-
-            const songCard = document.createElement("div");
-            songCard.className = "card";
-            songCard.innerHTML = `<div class="card-title"><span>🎶 ${escapeHtml(data.songTitle || title || "歌曲解析")}</span></div>`;
-
-            (data.lines || []).forEach(line => {
-              const box = document.createElement("div");
-              box.className = "lyric-line";
-              box.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div class="lyric-en">${escapeHtml(line.en || "")}</div>
-                </div>
-                <div class="lyric-zh">${escapeHtml(line.zh || "")}</div>
-                <div class="lyric-note">🗣️ <b>連讀與句型：</b>${escapeHtml(line.linkingAndGrammar || "")}</div>
-              `;
-              const spkBtn = document.createElement("button");
-              spkBtn.type = "button";
-              spkBtn.className = "icon-btn";
-              spkBtn.textContent = "🔊";
-              bindTap(spkBtn, () => speakText(line.en || ""));
-              box.firstElementChild.appendChild(spkBtn);
-              songCard.appendChild(box);
-            });
-            area.appendChild(songCard);
-
-            if (Array.isArray(data.vocab) && data.vocab.length > 0) {
-              const vocabCard = document.createElement("div");
-              vocabCard.className = "card";
-              vocabCard.innerHTML = `<div class="card-title"><span>📌 歌曲重點單字（一鍵加入單字卡）</span></div>`;
-              data.vocab.forEach(v => {
-                if (!v || !v.word) return;
-                const row = document.createElement("div");
-                row.className = "word-item";
-                row.innerHTML = `
-                  <div>
-                    <b>${escapeHtml(v.word)}</b>
-                    <span class="pos-badge ${getPosClass(v.pos)}">${escapeHtml(v.pos || "word")}</span>
-                    <div style="font-size:0.88rem; color:var(--primary); font-weight:600; margin-top:2px;">${escapeHtml(v.meaning || "")}</div>
-                  </div>
-                `;
-                const addBtn = document.createElement("button");
-                addBtn.type = "button";
-                addBtn.className = "icon-btn primary";
-                addBtn.textContent = "+ 收錄";
-                bindTap(addBtn, () => {
-                  words.unshift({
-                    id: Date.now() + Math.random(),
-                    word: String(v.word).trim(),
-                    phonetic: "",
-                    pos: String(v.pos || "word").trim(),
-                    meaning: String(v.meaning || "").trim(),
-                    example: String(v.example || "").trim(),
-                    category: `🎵 ${String(data.songTitle || title || "歌曲學習").trim()}`,
-                    starred: false
-                  });
-                  saveWords();
-                  renderCategories();
-                  renderFlashcard();
-                  addBtn.textContent = "✅ 已收錄";
-                });
-                row.appendChild(addBtn);
-                vocabCard.appendChild(row);
-              });
-              area.appendChild(vocabCard);
-            }
-          } catch (err) {
-            setStatus(statusEl, `❌ ${err.message}`, "error");
-          }
-        });
-
-        // 字庫表搜尋與篩選
-        byId("listSearchInput")?.addEventListener("input", renderWordList);
-        byId("onlyStarCheck")?.addEventListener("change", renderWordList);
-
-        // 備份與還原
-        bindTap(byId("exportBackupBtn"), () => {
-          try {
-            const payload = JSON.stringify({ words, stats }, null, 2);
-            const blob = new Blob([payload], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "wordvibe-backup.json";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            setStatus(byId("backupStatus"), "✅ 已匯出學習備份檔", "ok");
-          } catch (err) {
-            setStatus(byId("backupStatus"), `❌ 匯出失敗：${err.message}`, "error");
-          }
-        });
-
-        bindTap(byId("resetDemoBtn"), () => {
-          words = DEFAULT_WORDS.map(item => ({ ...item }));
-          currentCategory = "全部";
-          currentIndex = 0;
-          isFlipped = false;
-          saveWords();
-          renderCategories();
-          renderFlashcard();
-          renderWordList();
-          setStatus(byId("backupStatus"), "✅ 已還原為預設字庫", "ok");
-        });
-      }
-
-      // 啟動應用
-      bindAllEvents();
-      updateApiNotice();
-      renderCategories();
-      renderFlashcard();
+    function saveWords() {
+      setStore("wv_words", JSON.stringify(words));
       updateStatsUI();
-    })();
-  </script>
-</body>
-</html>
+    }
 
+    function saveStats() {
+      setStore("wv_stats", JSON.stringify(stats));
+    }
+
+    function updateStatsUI() {
+      const dayCount = Math.max(1, stats.days.length);
+      const mins = Math.floor(stats.totalSeconds / 60);
+      const hours = (stats.totalSeconds / 3600).toFixed(1);
+      const el = id => document.getElementById(id);
+      if (el("statDays")) el("statDays").textContent = dayCount;
+      if (el("statTime")) el("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
+      if (el("bigDays")) el("bigDays")
