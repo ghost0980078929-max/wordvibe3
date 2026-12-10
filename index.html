@@ -1,497 +1,1625 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#4f46e5" />
-<title>WordVibe · 單字與歌曲學習</title>
-<style>
-  :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --primary: #4f46e5;
-    --primary-light: #eef2ff;
-    --success: #10b981;
-    --danger: #ef4444;
-    --radius: 16px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding-bottom: 86px;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(255,255,255,0.96);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); white-space: nowrap; }
-  .stats-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 5px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .header-actions { display: flex; gap: 6px; }
-  .icon-btn {
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-  }
-  .icon-btn:active { transform: scale(0.97); }
-  .icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>WordVibe · 單字與歌曲學習</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* 基礎字體與防橫向捲動設定，確保在 Android Chrome 與無痕模式下穩定運作 */
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: rgba(79, 70, 229, 0.14);
+    }
 
-  main { max-width: 680px; margin: 0 auto; padding: 14px; }
-  .section { display: none; }
-  .section.active { display: block; }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
-  }
-  .card-title {
-    font-size: 1rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .pos-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-  .pos-n { background: #dbeafe; color: #1d4ed8; }
-  .pos-v { background: #dcfce7; color: #15803d; }
-  .pos-adj { background: #ffedd5; color: #c2410c; }
-  .pos-adv { background: #f3e8ff; color: #7e22ce; }
-  .pos-phr { background: #fce7f3; color: #be185d; }
-  .pos-other { background: #e2e8f0; color: #334155; }
-
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    scrollbar-width: none;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    white-space: nowrap;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  .flashcard-box {
-    min-height: 240px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 24px 16px;
-    cursor: pointer;
-    position: relative;
-  }
-  .flashcard-word { font-size: 2rem; font-weight: 800; margin: 10px 0 4px; word-break: break-word; }
-  .flashcard-phonetic { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
-  .flashcard-meaning { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
-  .flashcard-example { font-size: 0.9rem; color: var(--muted); margin-top: 8px; max-width: 94%; }
-  .flashcard-controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  input[type="text"], input[type="password"], textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-family: inherit;
-    background: #fff;
-    color: var(--text);
-    margin-bottom: 10px;
-  }
-  textarea { min-height: 105px; resize: vertical; }
-  label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-
-  .word-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .word-item:last-child { border-bottom: none; }
-
-  .lyric-line {
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border-left: 3px solid var(--primary);
-    margin-bottom: 10px;
-  }
-  .lyric-en { font-weight: 700; font-size: 0.98rem; }
-  .lyric-zh { color: #334155; font-size: 0.9rem; margin-top: 2px; }
-  .lyric-note { font-size: 0.82rem; color: #0369a1; margin-top: 6px; background: #e0f2fe; padding: 6px 8px; border-radius: 6px; }
-
-  nav.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(255,255,255,0.98);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px;
-    z-index: 40;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 4px 0;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-btn span.ico { font-size: 1.15rem; }
-
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15,23,42,0.55);
-    z-index: 60;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-sheet {
-    background: #fff;
-    width: 100%;
-    max-width: 680px;
-    border-radius: 20px 20px 0 0;
-    padding: 20px 16px 28px;
-    max-height: 85vh;
-    overflow-y: auto;
-  }
-  .helper-banner {
-    background: #fefce8;
-    border: 1px solid #fef08a;
-    color: #854d0e;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.83rem;
-    margin-bottom: 12px;
-  }
-</style>
+    /* 隱藏分類橫向捲軸但保留滑動能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen pb-24 text-slate-900 bg-slate-50">
+  <!-- 頂部狀態與工具列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 font-extrabold text-indigo-600 text-base sm:text-lg shrink-0">
+        <span>📘</span>
+        <span>WordVibe</span>
+      </div>
 
-<header>
-  <div class="brand">📘 WordVibe</div>
-  <div class="stats-pill">
-    <span>📅 <b id="statDays">1</b> 天</span>
-    <span>⏱️ <b id="statTime">0m</b></span>
+      <!-- 累積式學習統計（無連勝壓力） -->
+      <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold shrink-0">
+        <span>📅 <span id="statDays">1</span> 天</span>
+        <span>⏱️ <span id="statTime">0m</span></span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="openDictBtn"
+          class="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800 transition-colors"
+        >
+          🔍 查字
+        </button>
+        <button
+          type="button"
+          id="openSettingsBtn"
+          aria-label="設定"
+          class="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-sm font-bold text-slate-800 transition-colors"
+        >
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="max-w-2xl mx-auto px-3.5 pt-3.5">
+    <!-- 1. 背單字分頁 -->
+    <section id="sec-study" class="tab-section space-y-3.5">
+      <!-- 分類選擇列 -->
+      <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- 單字卡主體 -->
+      <div
+        id="flashcard"
+        role="button"
+        tabindex="0"
+        aria-label="單字卡，點擊翻面查看中文與例句"
+        class="relative bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 min-h-[260px] flex flex-col items-center justify-center text-center shadow-sm cursor-pointer select-none hover:border-indigo-200 transition-colors"
+      >
+        <div id="cardProgress" class="absolute top-3.5 left-4 text-xs font-semibold text-slate-500">
+          1 / 1
+        </div>
+
+        <div class="absolute top-2.5 right-3 flex items-center gap-1.5" data-stop-flip="true">
+          <button
+            type="button"
+            id="speakCardBtn"
+            class="min-h-[36px] px-2.5 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-bold text-slate-700"
+          >
+            🔊 發音
+          </button>
+          <button
+            type="button"
+            id="starCardBtn"
+            aria-label="收藏單字"
+            class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-sm font-bold text-amber-500"
+          >
+            ☆
+          </button>
+        </div>
+
+        <span id="cardPosBadge" class="mt-5 px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-100 text-blue-700">
+          n.
+        </span>
+
+        <h1 id="cardWord" class="mt-2.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 break-words">
+          theory
+        </h1>
+
+        <p id="cardPhonetic" class="mt-1 text-sm sm:text-base text-slate-500 font-medium">
+          [ˈθɪri]
+        </p>
+
+        <div id="cardBack" class="hidden w-full mt-4 pt-4 border-t border-dashed border-slate-200 space-y-2">
+          <div id="cardMeaning" class="text-lg sm:text-xl font-extrabold text-indigo-600">
+            理論；學說
+          </div>
+          <p id="cardExample" class="text-sm text-slate-600 max-w-lg mx-auto">
+            Scientists test a new theory before drawing conclusions.
+          </p>
+        </div>
+
+        <p id="tapHint" class="mt-4 text-xs text-slate-400 font-medium">
+          點擊卡片查看中文與例句
+        </p>
+      </div>
+
+      <!-- 卡片操作列 -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          id="prevCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+        >
+          ⬅️ 上一個
+        </button>
+        <button
+          type="button"
+          id="flipCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-xs sm:text-sm font-bold text-white shadow-sm"
+        >
+          🔄 翻面
+        </button>
+        <button
+          type="button"
+          id="nextCardBtn"
+          class="min-h-[44px] py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+        >
+          下一個 ➡️
+        </button>
+      </div>
+
+      <!-- 詞性顏色圖例與洗牌 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800">詞性顏色圖例</h2>
+          <button
+            type="button"
+            id="shuffleCardsBtn"
+            class="min-h-[36px] px-3 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-bold text-slate-700"
+          >
+            🔀 隨機洗牌
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">n. 名詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">v. 動詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-700">adj. 形容詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-700">adv. 副詞</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-100 text-pink-700">phr. 片語</span>
+        </div>
+      </div>
+
+      <!-- 主畫面捷徑提示 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-slate-800 mb-1">📱 加入手機桌面小撇步</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          在 Android Chrome 點右上角 <span class="font-bold text-slate-800">「⋮」</span> → <span class="font-bold text-slate-800">「分享...」</span> 或 <span class="font-bold text-slate-800">「加到主畫面」</span>，即可把 WordVibe 放在手機桌面隨時開啟。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 匯入分頁 -->
+    <section id="sec-import" class="tab-section hidden space-y-3.5">
+      <!-- 多張圖片批次辨識 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">📷 多張圖片批次轉單字卡（gemini-3.5-flash-lite）</h2>
+
+        <div id="apiKeyNotice" class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm space-y-2">
+          <p>💡 尚未設定 Gemini API Key。填入金鑰後即可一次選取多張單字表照片辨識；未設定前仍可使用下方「格式文字匯入」。</p>
+          <button
+            type="button"
+            id="noticeSettingsBtn"
+            class="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs"
+          >
+            前往填入 API Key
+          </button>
+        </div>
+
+        <div>
+          <label for="imageInput" class="block text-xs font-bold text-slate-600 mb-1">
+            選擇或拍攝多張單字表、課本照片（支援複選）
+          </label>
+          <input
+            type="file"
+            id="imageInput"
+            accept="image/*"
+            multiple
+            class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          <p id="selectedImagesInfo" class="mt-1.5 text-xs text-slate-500">尚未選擇圖片</p>
+        </div>
+
+        <div>
+          <label for="imgCategoryInput" class="block text-xs font-bold text-slate-600 mb-1">
+            匯入分類名稱
+          </label>
+          <input
+            type="text"
+            id="imgCategoryInput"
+            value="我的拍照單字"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="ocrBtn"
+          class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-sm"
+        >
+          ✨ AI 批次辨識圖片並建立單字卡
+        </button>
+
+        <p id="ocrStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
+      </div>
+
+      <!-- 文字匯入 / AI 萃取 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">📝 貼上文字自動整理單字卡</h2>
+
+        <div>
+          <label for="textCategoryInput" class="block text-xs font-bold text-slate-600 mb-1">
+            分類名稱
+          </label>
+          <input
+            type="text"
+            id="textCategoryInput"
+            value="自建單字筆記"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label for="bulkTextInput" class="block text-xs font-bold text-slate-600 mb-1">
+            貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）
+          </label>
+          <textarea
+            id="bulkTextInput"
+            rows="4"
+            placeholder="格式範例（每行一筆，免金鑰即可匯入）：&#10;theory - n. 理論；學說&#10;vital - adj. 極重要的；不可或缺的&#10;regardless of - phr. 不管……"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="plainImportBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            📥 格式文字匯入
+          </button>
+          <button
+            type="button"
+            id="aiImportBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-xs sm:text-sm font-bold text-white"
+          >
+            ✨ AI 智能整理
+          </button>
+        </div>
+
+        <p id="textImportStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
+      </div>
+    </section>
+
+    <!-- 3. 學歌曲分頁 -->
+    <section id="sec-song" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">🎵 英文歌曲歌詞與連讀解析</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          輸入歌名或貼上歌詞，解析<span class="font-bold text-slate-800">逐句中文翻譯</span>、<span class="font-bold text-slate-800">核心句型</span>，以及唱歌時的<span class="font-bold text-slate-800">連讀與弱讀發音技巧</span>。
+        </p>
+
+        <div>
+          <label for="songTitleInput" class="block text-xs font-bold text-slate-600 mb-1">
+            歌曲名稱 / 歌手
+          </label>
+          <input
+            type="text"
+            id="songTitleInput"
+            placeholder="例如：Taylor Swift - Cruel Summer"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label for="songLyricsInput" class="block text-xs font-bold text-slate-600 mb-1">
+            貼上英文歌詞
+          </label>
+          <textarea
+            id="songLyricsInput"
+            rows="4"
+            placeholder="貼上你想學的英文歌詞段落..."
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <button
+          type="button"
+          id="songAnalyzeBtn"
+          class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold shadow-sm"
+        >
+          🎧 解析翻譯、句型與連讀發音
+        </button>
+
+        <p id="songStatus" class="text-xs sm:text-sm text-slate-600 break-words"></p>
+      </div>
+
+      <div id="songResultArea" class="space-y-3.5"></div>
+    </section>
+
+    <!-- 4. 字庫表分頁 -->
+    <section id="sec-list" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <input
+          type="text"
+          id="listSearchInput"
+          placeholder="搜尋英文單字、中文意思或分類..."
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+        />
+        <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <span id="listCountText">共 0 個單字</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="onlyStarCheck" class="rounded border-slate-300 text-indigo-600" />
+            <span>只看星號收藏</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="wordListContainer" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- 5. 累積紀錄分頁 -->
+    <section id="sec-stats" class="tab-section hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <h2 class="text-base font-extrabold text-slate-900">📊 累積式學習成就（無連勝壓力）</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          每次打開學習都會自動累積天數與時數，休息幾天也不會歸零，照自己的節奏慢慢來。
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-indigo-50 rounded-2xl p-4">
+            <div id="bigDays" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">1</div>
+            <div class="mt-1 text-xs font-bold text-slate-600">累積學習天數</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-4">
+            <div id="bigHours" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0.0 小時</div>
+            <div class="mt-1 text-xs font-bold text-slate-600">累積學習總時數</div>
+          </div>
+        </div>
+
+        <div class="pt-1 text-xs sm:text-sm text-slate-600">
+          已收錄單字總數：<strong id="totalWordsStat" class="text-slate-900">0</strong> 字｜星號收藏：<strong id="starredWordsStat" class="text-slate-900">0</strong> 字
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">💾 資料備份與還原</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="exportBackupBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            📤 匯出學習資料
+          </button>
+          <button
+            type="button"
+            id="resetDemoBtn"
+            class="min-h-[42px] py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800"
+          >
+            🔄 還原預設字庫
+          </button>
+        </div>
+        <p id="backupStatus" class="text-xs sm:text-sm text-emerald-700 font-medium"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部 5 分頁導覽列 -->
+  <nav id="bottomNav" aria-label="主導覽列" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 px-1 py-1.5">
+      <button type="button" data-tab="study" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-indigo-600 bg-indigo-50">
+        <span class="text-base leading-none">🃏</span>
+        <span>背單字</span>
+      </button>
+      <button type="button" data-tab="import" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📷</span>
+        <span>匯入</span>
+      </button>
+      <button type="button" data-tab="song" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">🎵</span>
+        <span>學歌曲</span>
+      </button>
+      <button type="button" data-tab="list" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📚</span>
+        <span>字庫表</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50">
+        <span class="text-base leading-none">📈</span>
+        <span>累積紀錄</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 內建即時字典彈窗 -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 pb-7 max-h-[85vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold text-slate-900">🔍 內建即時字典與翻譯</h2>
+        <button
+          type="button"
+          id="closeDictBtn"
+          aria-label="關閉字典"
+          class="min-h-[36px] min-w-[36px] rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          id="dictQueryInput"
+          placeholder="輸入英文單字、片語或句子..."
+          class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+        />
+        <button
+          type="button"
+          id="dictSearchBtn"
+          class="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-white shrink-0"
+        >
+          查詢
+        </button>
+      </div>
+
+      <div id="dictResultBox" class="text-sm text-slate-700"></div>
+    </div>
   </div>
-  <div class="header-actions">
-    <button type="button" class="icon-btn" id="openDictBtn">🔍 查字</button>
-    <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="設定">⚙️</button>
-  </div>
-</header>
 
-<main>
-  <section id="sec-study" class="section active">
-    <div class="chips" id="categoryChips"></div>
-
-    <div class="card flashcard-box" id="flashcard">
-      <div style="position:absolute; top:12px; left:14px; font-size:0.78rem; color:var(--muted);" id="cardProgress">1 / 1</div>
-      <div style="position:absolute; top:10px; right:12px; display:flex; gap:6px;">
-        <button type="button" class="icon-btn" id="speakCardBtn">🔊 發音</button>
-        <button type="button" class="icon-btn" id="starCardBtn">☆</button>
+   <!-- AI 設定彈窗 -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 pb-7 max-h-[85vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold text-slate-900">⚙️ AI 功能設定（gemini-3.5-flash-lite）</h2>
+        <button
+          type="button"
+          id="closeSettingsBtn"
+          aria-label="關閉設定"
+          class="min-h-[36px] min-w-[36px] rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700"
+        >
+          ✕
+        </button>
       </div>
 
-      <div id="cardPosBadge" class="pos-badge pos-n">n.</div>
-      <div class="flashcard-word" id="cardWord">literature</div>
-      <div class="flashcard-phonetic" id="cardPhonetic">[ˈlɪtərəˌtʃʊr]</div>
-
-      <div id="cardBack" style="display:none; width:100%; border-top:1px dashed var(--border); padding-top:12px; margin-top:6px;">
-        <div class="flashcard-meaning" id="cardMeaning">文學；文學作品</div>
-        <div class="flashcard-example" id="cardExample">Julie studied many great works of literature.</div>
-      </div>
-      <div id="tapHint" style="font-size:0.78rem; color:var(--muted); margin-top:14px;">點擊卡片查看中文與例句</div>
-    </div>
-
-    <div class="flashcard-controls">
-      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="prevCardBtn">⬅️ 上一個</button>
-      <button type="button" class="icon-btn primary" style="justify-content:center; padding:12px;" id="flipCardBtn">🔄 翻面</button>
-      <button type="button" class="icon-btn" style="justify-content:center; padding:12px;" id="nextCardBtn">下一個 ➡️</button>
-    </div>
-
-    <div class="card" style="margin-top:14px;">
-      <div class="card-title">
-        <span>詞性顏色圖例</span>
-        <button type="button" class="icon-btn" id="shuffleCardsBtn">🔀 隨機洗牌</button>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span class="pos-badge pos-n">n. 名詞</span>
-        <span class="pos-badge pos-v">v. 動詞</span>
-        <span class="pos-badge pos-adj">adj. 形容詞</span>
-        <span class="pos-badge pos-adv">adv. 副詞</span>
-        <span class="pos-badge pos-phr">phr. 片語</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="sec-import" class="section">
-    <div class="card">
-      <div class="card-title">📷 多張圖片批次轉單字卡（AI 辨識）</div>
-      <div id="apiKeyNotice" class="helper-banner">
-        💡 尚未設定 Gemini API Key。設定後即可一次勾選多張單字照片辨識；未設定前仍可使用下方「文字匯入」。
-        <button type="button" class="icon-btn" style="margin-top:6px;" id="noticeSettingsBtn">前往填入金鑰</button>
-      </div>
-      <label for="imageInput">一次選擇多張單字表、課本頁面照片（建議每次 3～6 張）</label>
-      <input type="file" id="imageInput" accept="image/*" multiple style="margin-bottom:6px;" />
-      <div id="selectedImagesInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">尚未選擇圖片</div>
-      <label for="imgCategoryInput">匯入分類名稱</label>
-      <input type="text" id="imgCategoryInput" value="我的拍照單字" />
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="ocrBtn">✨ 批次 AI 辨識並建立單字卡</button>
-      <div id="ocrStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">📝 貼上文字自動整理單字卡</div>
-      <label for="textCategoryInput">分類名稱</label>
-      <input type="text" id="textCategoryInput" value="自建單字筆記" />
-      <label for="bulkTextInput">貼上單字清單（支援「單字 - 中文」或英文段落讓 AI 萃取）</label>
-      <textarea id="bulkTextInput" placeholder="格式範例（每行一筆，免金鑰即可匯入）：
-literature - n. 文學
-inspire - v. 啟發；鼓舞
-break away from - phr. 擺脫"></textarea>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="icon-btn" style="justify-content:center; padding:10px;" id="plainImportBtn">📥 格式文字匯入</button>
-        <button type="button" class="icon-btn primary" style="justify-content:center; padding:10px;" id="aiImportBtn">✨ AI 智能整理</button>
-      </div>
-      <div id="textImportStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
-  </section>
-
-  <section id="sec-song" class="section">
-    <div class="card">
-      <div class="card-title">🎵 英文歌曲歌詞與連讀解析</div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-        輸入歌名或貼上歌詞，自動解析<b>逐句中文翻譯</b>、<b>核心句型</b>，以及唱歌時的<b>連讀與弱讀技巧</b>。
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        貼上 Google AI Studio 取得的 API Key，搭配 <span class="font-semibold text-slate-800">gemini-3.5-flash-lite</span> Interactions API 進行多張圖片辨識、查字與歌曲解析。金鑰僅儲存在本機瀏覽器中。
       </p>
-      <label for="songTitleInput">歌曲名稱 / 歌手</label>
-      <input type="text" id="songTitleInput" placeholder="例如：Taylor Swift - Cruel Summer" />
-      <label for="songLyricsInput">貼上英文歌詞</label>
-      <textarea id="songLyricsInput" placeholder="貼上你想學的英文歌詞段落..."></textarea>
-      <button type="button" class="icon-btn primary" style="width:100%; justify-content:center; padding:11px;" id="songAnalyzeBtn">🎧 解析翻譯、句型與連讀發音</button>
-      <div id="songStatus" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
-    </div>
-    <div id="songResultArea"></div>
-  </section>
 
-  <section id="sec-list" class="section">
-    <div class="card">
-      <input type="text" id="listSearchInput" placeholder="搜尋英文單字或中文意思..." style="margin-bottom:8px;" />
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
-        <span id="listCountText">共 0 個單字</span>
-        <label style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-          <input type="checkbox" id="onlyStarCheck" /> 只看星號收藏
+      <div>
+        <label for="apiKeyInput" class="block text-xs font-bold text-slate-600 mb-1">
+          Gemini API Key
         </label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="貼上 API Key..."
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+        />
       </div>
-    </div>
-    <div class="card" id="wordListContainer"></div>
-  </section>
 
-  <section id="sec-stats" class="section">
-    <div class="card">
-      <div class="card-title">📊 累積式學習成就（無連勝壓力）</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
-        <div style="background:var(--primary-light); padding:16px; border-radius:12px;">
-          <div style="font-size:1.8rem; font-weight:800; color:var(--primary);" id="bigDays">1</div>
-          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習天數</div>
-        </div>
-        <div style="background:#ecfdf5; padding:16px; border-radius:12px;">
-          <div style="font-size:1.8rem; font-weight:800; color:var(--success);" id="bigHours">0.0 小時</div>
-          <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">累積學習總時數</div>
-        </div>
+      <p id="settingsStatus" class="text-xs font-bold text-emerald-600"></p>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button
+          type="button"
+          id="saveApiKeyBtn"
+          class="flex-1 min-h-[42px] py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-white"
+        >
+          儲存金鑰
+        </button>
+        <button
+          type="button"
+          id="clearApiKeyBtn"
+          class="min-h-[42px] py-2 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700"
+        >
+          清除
+        </button>
       </div>
-      <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">
-        已收錄單字總數：<b id="totalWordsStat">0</b> 字｜星號收藏：<b id="starredWordsStat">0</b> 字
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">💾 資料備份與還原</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="icon-btn" style="justify-content:center;" id="exportBackupBtn">📤 匯出學習資料</button>
-        <button type="button" class="icon-btn" style="justify-content:center;" id="resetDemoBtn">🔄 還原預設字庫</button>
-      </div>
-    </div>
-  </section>
-</main>
-
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="study"><span class="ico">🃏</span><span>背單字</span></button>
-  <button type="button" class="nav-btn" data-tab="import"><span class="ico">📷</span><span>匯入</span></button>
-  <button type="button" class="nav-btn" data-tab="song"><span class="ico">🎵</span><span>學歌曲</span></button>
-  <button type="button" class="nav-btn" data-tab="list"><span class="ico">📚</span><span>字庫表</span></button>
-  <button type="button" class="nav-btn" data-tab="stats"><span class="ico">📈</span><span>累積紀錄</span></button>
-</nav>
-
-<div class="modal-backdrop" id="dictModal">
-  <div class="modal-sheet">
-    <div class="card-title">
-      <span>🔍 內建即時字典與翻譯</span>
-      <button type="button" class="icon-btn" id="closeDictBtn">✕</button>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="dictQueryInput" placeholder="輸入英文單字、片語或句子..." style="margin:0;" />
-      <button type="button" class="icon-btn primary" id="dictSearchBtn">查詢</button>
-    </div>
-    <div id="dictResultBox" style="margin-top:14px; font-size:0.92rem;"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal-sheet">
-    <div class="card-title">
-      <span>⚙️ AI 功能設定（Gemini 3.5 Flash-Lite）</span>
-      <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
-    </div>
-    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-      貼上 Google AI Studio 取得的 API Key（支援 <code>AQ.</code> 或一般金鑰），使用 <b>gemini-3.5-flash-lite</b> 與 Interactions API 進行多圖辨識與歌曲連讀解析。
-    </p>
-    <label for="apiKeyInput">Gemini API Key</label>
-    <input type="password" id="apiKeyInput" placeholder="貼上你的 API Key..." />
-    <div id="settingsStatus" style="font-size:0.84rem; color:var(--success); margin-bottom:8px;"></div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="icon-btn primary" style="flex:1; justify-content:center;" id="saveApiKeyBtn">儲存金鑰</button>
-      <button type="button" class="icon-btn" id="clearApiKeyBtn">清除</button>
     </div>
   </div>
-</div>
 
-<script>
-(function() {
-  try {
-    const MODEL_ID = "gemini-3.5-flash-lite";
-    const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+  <script>
+    (function () {
+      "use strict";
 
-    const DEFAULT_WORDS = [
-      { id: 1, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "Julie studied many great works of literature.", category: "課本精選", starred: false },
-      { id: 2, word: "passion", phonetic: "[ˈpæʃən]", pos: "n.", meaning: "強烈愛好；熱情", example: "Roger has a passion for rock music.", category: "課本精選", starred: false },
-      { id: 3, word: "inspire", phonetic: "[ɪnˈspaɪr]", pos: "v.", meaning: "啟發；給予靈感；鼓舞", example: "Carla's speech inspired Dee to donate money.", category: "課本精選", starred: false },
-      { id: 4, word: "cease", phonetic: "[sis]", pos: "v.", meaning: "停止", example: "When the machine ceased working, I had to get it fixed.", category: "課本精選", starred: false },
-      { id: 5, word: "break away from", phonetic: "[brek əˈwe frʌm]", pos: "phr.", meaning: "擺脫；脫離", example: "Hank broke away from his old company.", category: "課本精選", starred: false },
-      { id: 6, word: "wisdom", phonetic: "[ˈwɪzdəm]", pos: "n.", meaning: "智慧", example: "One of the advantages of getting older is gaining wisdom.", category: "課本精選", starred: false },
-      { id: 7, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競爭對手；比賽", example: "Ken won first place in the painting competition.", category: "課本精選", starred: false },
-      { id: 8, word: "marvelous", phonetic: "[ˈmɑrvləs]", pos: "adj.", meaning: "很棒的；驚人的", example: "The weather on her birthday was marvelous.", category: "課本精選", starred: false },
-      { id: 9, word: "consist of", phonetic: "[kənˈsɪst ʌv]", pos: "phr.", meaning: "由……構成、組成", example: "Ted's favorite sandwich consists of bread, bacon, and lettuce.", category: "課本精選", starred: false },
-      { id: 10, word: "normally", phonetic: "[ˈnɔrməli]", pos: "adv.", meaning: "通常地；正常地", example: "Ladybugs normally live one year.", category: "課本精選", starred: false },
-      { id: 11, word: "vibe", phonetic: "[vaɪb]", pos: "n.", meaning: "氛圍；感覺", example: "This coffee shop has a really relaxing vibe.", category: "日常與歌詞常用", starred: false },
-      { id: 12, word: "figure out", phonetic: "[ˈfɪgjɚ aʊt]", pos: "phr.", meaning: "想出；弄明白", example: "I'm trying to figure out how this app works.", category: "日常與歌詞常用", starred: false }
-    ];
+      // Gemini Interactions API 設定
+      const MODEL_ID = "gemini-3.5-flash-lite";
+      const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+      const STORE_VERSION = "wv_2026_11_digest_v1";
 
-    function getStore(key) {
-      try { return window.localStorage.getItem(key); } catch (e) { return null; }
-    }
-    function setStore(key, val) {
-      try { window.localStorage.setItem(key, val); } catch (e) {}
-    }
-    function delStore(key) {
-      try { window.localStorage.removeItem(key); } catch (e) {}
-    }
+      // 內建 English Digest November 2026 單字庫（Digest U1-U5-2, Digest U6-U11, Digest U13-U15-2）
+      const DEFAULT_WORDS = [
+        // Digest U1-U5-2
+        { id: 101, word: "theory", phonetic: "[ˈθɪri]", pos: "n.", meaning: "理論；學說", example: "Scientists test a new theory before drawing conclusions.", category: "Digest U1-U5-2", starred: false },
+        { id: 102, word: "copper", phonetic: "[ˈkɑpɚ]", pos: "n.", meaning: "銅；銅製品；銅板", example: "Electrical wires are often made of copper.", category: "Digest U1-U5-2", starred: false },
+        { id: 103, word: "solid", phonetic: "[ˈsɑlɪd]", pos: "adj.", meaning: "有根據的；可靠的", example: "She gave a solid reason for changing the plan.", category: "Digest U1-U5-2", starred: false },
+        { id: 104, word: "seize", phonetic: "[siz]", pos: "v.", meaning: "抓住；奪取", example: "He seized the chance to study abroad.", category: "Digest U1-U5-2", starred: false },
+        { id: 105, word: "arrest", phonetic: "[əˈrɛst]", pos: "v.", meaning: "逮捕；阻止", example: "Police arrived quickly to arrest the suspect.", category: "Digest U1-U5-2", starred: false },
+        { id: 106, word: "fast-paced", phonetic: "[ˌfæstˈpest]", pos: "adj.", meaning: "快節奏的", example: "Life in the big city is fast-paced.", category: "Digest U1-U5-2", starred: false },
+        { id: 107, word: "disrespectful", phonetic: "[ˌdɪsrɪˈspɛktfəl]", pos: "adj.", meaning: "不尊重的；無禮的", example: "Interrupting someone repeatedly can feel disrespectful.", category: "Digest U1-U5-2", starred: false },
+        { id: 108, word: "collector", phonetic: "[kəˈlɛktɚ]", pos: "n.", meaning: "收藏家；收集者", example: "He is a passionate collector of vintage records.", category: "Digest U1-U5-2", starred: false },
+        { id: 109, word: "shatter", phonetic: "[ˈʃætɚ]", pos: "v.", meaning: "打破；粉碎；使破裂", example: "The sudden noise shattered the quiet afternoon.", category: "Digest U1-U5-2", starred: false },
+        { id: 110, word: "illustrator", phonetic: "[ˈɪləˌstretɚ]", pos: "n.", meaning: "插畫家", example: "The illustrator drew lively pictures for the storybook.", category: "Digest U1-U5-2", starred: false },
+        { id: 111, word: "astonishing", phonetic: "[əˈstɑnɪʃɪŋ]", pos: "adj.", meaning: "驚人的；令人震驚的", example: "She made astonishing progress in a few months.", category: "Digest U1-U5-2", starred: false },
+        { id: 112, word: "cardboard", phonetic: "[ˈkɑrdbɔrd]", pos: "n.", meaning: "硬紙板", example: "We packed the books into sturdy cardboard boxes.", category: "Digest U1-U5-2", starred: false },
+        { id: 113, word: "establish", phonetic: "[ɪˈstæblɪʃ]", pos: "v.", meaning: "建立；創立", example: "They established a community library last year.", category: "Digest U1-U5-2", starred: false },
+        { id: 114, word: "tournament", phonetic: "[ˈtʊrnəmənt]", pos: "n.", meaning: "錦標賽", example: "Our school team entered the regional tournament.", category: "Digest U1-U5-2", starred: false },
+        { id: 115, word: "thriving", phonetic: "[ˈθraɪvɪŋ]", pos: "adj.", meaning: "興盛的；蓬勃發展的", example: "The night market is a thriving hub for local food.", category: "Digest U1-U5-2", starred: false },
+        { id: 116, word: "boom", phonetic: "[bum]", pos: "n.", meaning: "繁榮；快速增長", example: "Online learning saw a boom in recent years.", category: "Digest U1-U5-2", starred: false },
+        { id: 117, word: "fetch", phonetic: "[fɛtʃ]", pos: "v.", meaning: "值（某價格）；拿來", example: "The rare painting fetched a high price at auction.", category: "Digest U1-U5-2", starred: false },
+        { id: 118, word: "scratch", phonetic: "[skrætʃ]", pos: "n.", meaning: "刮痕；擦傷", example: "There is a small scratch on the phone screen.", category: "Digest U1-U5-2", starred: false },
+        { id: 119, word: "virtual", phonetic: "[ˈvɝtʃʊəl]", pos: "adj.", meaning: "實質上的；幾乎等同於", example: "The new app became a virtual necessity for students.", category: "Digest U1-U5-2", starred: false },
+        { id: 120, word: "passionate", phonetic: "[ˈpæʃənət]", pos: "adj.", meaning: "熱情的", example: "She is passionate about environmental protection.", category: "Digest U1-U5-2", starred: false },
+        { id: 121, word: "franchise", phonetic: "[ˈfrænˌtʃaɪz]", pos: "n.", meaning: "系列作品／品牌；經銷加盟", example: "That movie franchise has fans around the world.", category: "Digest U1-U5-2", starred: false },
+        { id: 122, word: "convention", phonetic: "[kənˈvɛnʃən]", pos: "n.", meaning: "大會；展覽會", example: "Thousands of comic fans attended the convention.", category: "Digest U1-U5-2", starred: false },
+        { id: 123, word: "sentiment", phonetic: "[ˈsɛntəmənt]", pos: "n.", meaning: "看法；情感", example: "Public sentiment shifted toward greener energy.", category: "Digest U1-U5-2", starred: false },
+        { id: 124, word: "elsewhere", phonetic: "[ˌɛlsˈhwɛr]", pos: "adv.", meaning: "在別處", example: "If seats are full here, let us look elsewhere.", category: "Digest U1-U5-2", starred: false },
+        { id: 125, word: "entrepreneur", phonetic: "[ˌɑntrəprəˈnɝ]", pos: "n.", meaning: "企業家；創業者", example: "The young entrepreneur launched a sustainable brand.", category: "Digest U1-U5-2", starred: false },
+        { id: 126, word: "enormous", phonetic: "[ɪˈnɔrməs]", pos: "adj.", meaning: "巨大的；龐大的", example: "They face an enormous amount of work this week.", category: "Digest U1-U5-2", starred: false },
+        { id: 127, word: "vital", phonetic: "[ˈvaɪtl]", pos: "adj.", meaning: "極重要的；不可或缺的", example: "Good sleep is vital for staying focused.", category: "Digest U1-U5-2", starred: false },
+        { id: 128, word: "collapse", phonetic: "[kəˈlæps]", pos: "n.", meaning: "崩潰；瓦解", example: "Poor maintenance led to the bridge collapse.", category: "Digest U1-U5-2", starred: false },
+        { id: 129, word: "marine", phonetic: "[məˈrin]", pos: "adj.", meaning: "海洋的；海生的", example: "Coral reefs support rich marine life.", category: "Digest U1-U5-2", starred: false },
+        { id: 130, word: "literature", phonetic: "[ˈlɪtərəˌtʃʊr]", pos: "n.", meaning: "文學；文學作品", example: "She enjoys reading modern world literature.", category: "Digest U1-U5-2", starred: false },
+        { id: 131, word: "tension", phonetic: "[ˈtɛnʃən]", pos: "n.", meaning: "緊張關係；緊張局勢", example: "Talking openly helps ease tension on the team.", category: "Digest U1-U5-2", starred: false },
+        { id: 132, word: "colonial", phonetic: "[kəˈlonɪəl]", pos: "adj.", meaning: "殖民的；殖民地的", example: "The old town still keeps colonial architecture.", category: "Digest U1-U5-2", starred: false },
+        { id: 133, word: "blur", phonetic: "[blɝ]", pos: "v.", meaning: "（使）變模糊", example: "Tears began to blur her vision at the end.", category: "Digest U1-U5-2", starred: false },
+        { id: 134, word: "milestone", phonetic: "[ˈmaɪlˌston]", pos: "n.", meaning: "里程碑；重大事件", example: "Finishing the project was a major milestone.", category: "Digest U1-U5-2", starred: false },
+        { id: 135, word: "whereas", phonetic: "[hwɛrˈæz]", pos: "conj.", meaning: "然而；儘管", example: "I prefer tea, whereas my brother drinks coffee.", category: "Digest U1-U5-2", starred: false },
+        { id: 136, word: "exceed", phonetic: "[ɪkˈsid]", pos: "v.", meaning: "超過；超出", example: "Sales exceeded our expectations this quarter.", category: "Digest U1-U5-2", starred: false },
+        { id: 137, word: "accuracy", phonetic: "[ˈækjərəsi]", pos: "n.", meaning: "準確；精確", example: "Accuracy matters more than speed in translation.", category: "Digest U1-U5-2", starred: false },
+        { id: 138, word: "athletic", phonetic: "[æθˈlɛtɪk]", pos: "adj.", meaning: "體育的；擅長運動的", example: "He has an athletic build and runs every morning.", category: "Digest U1-U5-2", starred: false },
+        { id: 139, word: "backyard", phonetic: "[ˈbækˌjɑrd]", pos: "n.", meaning: "後院", example: "We planted herbs in the backyard.", category: "Digest U1-U5-2", starred: false },
+        { id: 140, word: "championship", phonetic: "[ˈtʃæmpɪənˌʃɪp]", pos: "n.", meaning: "錦標賽；冠軍地位", example: "They won the national championship last month.", category: "Digest U1-U5-2", starred: false },
+        { id: 141, word: "embrace", phonetic: "[ɪmˈbres]", pos: "v.", meaning: "擁抱；欣然接受", example: "New learners often embrace helpful study habits.", category: "Digest U1-U5-2", starred: false },
+        { id: 142, word: "competition", phonetic: "[ˌkɑmpəˈtɪʃən]", pos: "n.", meaning: "競賽；競爭", example: "There is strong competition for the scholarship.", category: "Digest U1-U5-2", starred: false },
+        { id: 143, word: "derive", phonetic: "[dɪˈraɪv]", pos: "v.", meaning: "起源於；獲得", example: "Many English words derive from Latin.", category: "Digest U1-U5-2", starred: false },
+        { id: 144, word: "dodge", phonetic: "[dɑdʒ]", pos: "n.", meaning: "閃避；逃避", example: "He made a quick dodge to avoid the puddle.", category: "Digest U1-U5-2", starred: false },
+        { id: 145, word: "foam", phonetic: "[fom]", pos: "n.", meaning: "泡棉；泡沫", example: "Waves left white foam along the shore.", category: "Digest U1-U5-2", starred: false },
+        { id: 146, word: "flexible", phonetic: "[ˈflɛksəbəl]", pos: "adj.", meaning: "有彈性的；靈活的", example: "A flexible schedule helps me balance study and rest.", category: "Digest U1-U5-2", starred: false },
+        { id: 147, word: "discomfort", phonetic: "[dɪsˈkʌmfɚt]", pos: "n.", meaning: "不舒服；不適", example: "Stretching relieves stiffness and discomfort.", category: "Digest U1-U5-2", starred: false },
+        { id: 148, word: "regardless of", phonetic: "[rɪˈɡɑrdlɪs ʌv]", pos: "phr.", meaning: "不管……；不顧……", example: "We will keep practicing regardless of the weather.", category: "Digest U1-U5-2", starred: false },
+        { id: 149, word: "opponent", phonetic: "[əˈponənt]", pos: "n.", meaning: "對手；反對者", example: "She shook hands with her opponent after the match.", category: "Digest U1-U5-2", starred: false },
+        { id: 150, word: "retreat", phonetic: "[rɪˈtrit]", pos: "v.", meaning: "撤回；撤退", example: "Hikers retreated to the cabin when rain started.", category: "Digest U1-U5-2", starred: false },
+        { id: 151, word: "curve", phonetic: "[kɝv]", pos: "v.", meaning: "彎曲", example: "The coastal road curves along the cliffs.", category: "Digest U1-U5-2", starred: false },
 
-    let words = DEFAULT_WORDS.slice();
-    try {
-      const saved = JSON.parse(getStore("wv_words") || "null");
-      if (Array.isArray(saved) && saved.length > 0) words = saved;
-    } catch (e) {}
+        // Digest U6-U11
+        { id: 201, word: "ritual", phonetic: "[ˈrɪtʃʊəl]", pos: "n.", meaning: "儀式；典禮", example: "Drinking warm tea is her morning ritual.", category: "Digest U6-U11", starred: false },
+        { id: 202, word: "creation", phonetic: "[kriˈeʃən]", pos: "n.", meaning: "創造物；創作", example: "The exhibition showcases handmade creations.", category: "Digest U6-U11", starred: false },
+        { id: 203, word: "coincidence", phonetic: "[koˈɪnsədəns]", pos: "n.", meaning: "巧合", example: "Meeting you here is a happy coincidence.", category: "Digest U6-U11", starred: false },
+        { id: 204, word: "miniature", phonetic: "[ˈmɪnɪəˌtʃʊr]", pos: "adj.", meaning: "微型的；小型的", example: "He collects miniature trains.", category: "Digest U6-U11", starred: false },
+        { id: 205, word: "minimal", phonetic: "[ˈmɪnəməl]", pos: "adj.", meaning: "最低限度的；極少的", example: "We spent a minimal amount on decorations.", category: "Digest U6-U11", starred: false },
+        { id: 206, word: "vessel", phonetic: "[ˈvɛsəl]", pos: "n.", meaning: "管；容器；船", example: "A small vessel sailed across the bay.", category: "Digest U6-U11", starred: false },
+        { id: 207, word: "solar", phonetic: "[ˈsolɚ]", pos: "adj.", meaning: "太陽的；利用太陽能的", example: "Solar panels power the street lamps.", category: "Digest U6-U11", starred: false },
+        { id: 208, word: "compactly", phonetic: "[kəmˈpæktli]", pos: "adv.", meaning: "緊密地；緊湊地", example: "Pack your clothes compactly for a short trip.", category: "Digest U6-U11", starred: false },
+        { id: 209, word: "merely", phonetic: "[ˈmɪrli]", pos: "adv.", meaning: "僅僅；只是", example: "It was merely a suggestion, not a rule.", category: "Digest U6-U11", starred: false },
+        { id: 210, word: "academy", phonetic: "[əˈkædəmi]", pos: "n.", meaning: "學院；研究院", example: "She enrolled in a film academy.", category: "Digest U6-U11", starred: false },
+        { id: 211, word: "qualify", phonetic: "[ˈkwɑləˌfaɪ]", pos: "v.", meaning: "有資格；稱得上；合格", example: "He qualified for the finals this season.", category: "Digest U6-U11", starred: false },
+        { id: 212, word: "nomination", phonetic: "[ˌnɑməˈneʃən]", pos: "n.", meaning: "提名；入圍", example: "The film received three award nominations.", category: "Digest U6-U11", starred: false },
+        { id: 213, word: "comparable", phonetic: "[ˈkɑmpərəbəl]", pos: "adj.", meaning: "類似的；相當的", example: "The two plans offer comparable benefits.", category: "Digest U6-U11", starred: false },
+        { id: 214, word: "contention", phonetic: "[kənˈtɛnʃən]", pos: "n.", meaning: "爭論；主張", example: "Her main contention is backed by data.", category: "Digest U6-U11", starred: false },
+        { id: 215, word: "boundary", phonetic: "[ˈbaʊndəri]", pos: "n.", meaning: "邊界；界線", example: "The river forms a natural boundary.", category: "Digest U6-U11", starred: false },
+        { id: 216, word: "framework", phonetic: "[ˈfremˌwɝk]", pos: "n.", meaning: "框架；體系；架構", example: "The course provides a clear framework for writing.", category: "Digest U6-U11", starred: false },
+        { id: 217, word: "definitive", phonetic: "[dɪˈfɪnətɪv]", pos: "adj.", meaning: "最終的；決定性的", example: "They are waiting for a definitive answer.", category: "Digest U6-U11", starred: false },
+        { id: 218, word: "intensify", phonetic: "[ɪnˈtɛnsəˌfaɪ]", pos: "v.", meaning: "加劇；強化", example: "Efforts to protect wildlife intensified this year.", category: "Digest U6-U11", starred: false },
+        { id: 219, word: "grim", phonetic: "[ɡrɪm]", pos: "adj.", meaning: "令人沮喪的；令人擔憂的", example: "The news looked grim without timely action.", category: "Digest U6-U11", starred: false },
+        { id: 220, word: "habitat", phonetic: "[ˈhæbəˌtæt]", pos: "n.", meaning: "棲息地", example: "Wetlands are vital habitats for birds.", category: "Digest U6-U11", starred: false },
+        { id: 221, word: "coastline", phonetic: "[ˈkostˌlaɪn]", pos: "n.", meaning: "海岸線", example: "We drove along the scenic coastline.", category: "Digest U6-U11", starred: false },
+        { id: 222, word: "intervention", phonetic: "[ˌɪntɚˈvɛnʃən]", pos: "n.", meaning: "干預；介入", example: "Early intervention helps solve small issues.", category: "Digest U6-U11", starred: false },
+        { id: 223, word: "prolong", phonetic: "[prəˈlɔŋ]", pos: "v.", meaning: "延長；拖延", example: "Don't prolong a task that takes ten minutes.", category: "Digest U6-U11", starred: false },
+        { id: 224, word: "subscriber", phonetic: "[səbˈskraɪbɚ]", pos: "n.", meaning: "訂閱者；用戶", example: "Newsletter subscribers get weekly tips.", category: "Digest U6-U11", starred: false },
+        { id: 225, word: "symptom", phonetic: "[ˈsɪmptəm]", pos: "n.", meaning: "症狀；徵兆", example: "Fatigue can be an early symptom of stress.", category: "Digest U6-U11", starred: false },
+        { id: 226, word: "fluid", phonetic: "[ˈfluɪd]", pos: "n.", meaning: "液體；流質", example: "Drink plenty of fluids when you feel tired.", category: "Digest U6-U11", starred: false },
+        { id: 227, word: "prescribe", phonetic: "[prɪˈskraɪb]", pos: "v.", meaning: "開（藥）；囑咐", example: "The doctor prescribed rest and medicine.", category: "Digest U6-U11", starred: false },
+        { id: 228, word: "medication", phonetic: "[ˌmɛdəˈkeʃən]", pos: "n.", meaning: "藥物", example: "Take your medication after meals.", category: "Digest U6-U11", starred: false },
+        { id: 229, word: "certificate", phonetic: "[sɚˈtɪfəkət]", pos: "n.", meaning: "證明；證書", example: "She received a completion certificate.", category: "Digest U6-U11", starred: false },
+        { id: 230, word: "appointment", phonetic: "[əˈpɔɪntmənt]", pos: "n.", meaning: "預約", example: "I booked a dental appointment for Friday.", category: "Digest U6-U11", starred: false },
+        { id: 231, word: "prevention", phonetic: "[prɪˈvɛnʃən]", pos: "n.", meaning: "預防；阻止", example: "Prevention is better than cure.", category: "Digest U6-U11", starred: false },
+        { id: 232, word: "measure", phonetic: "[ˈmɛʒɚ]", pos: "n.", meaning: "方法；措施", example: "Safety measures were put in place.", category: "Digest U6-U11", starred: false },
+        { id: 233, word: "transmission", phonetic: "[trænsˈmɪʃən]", pos: "n.", meaning: "傳播；傳遞", example: "Clear transmission improves remote meetings.", category: "Digest U6-U11", starred: false },
+        { id: 234, word: "notify", phonetic: "[ˈnotəˌfaɪ]", pos: "v.", meaning: "（正式）通知；告知", example: "Please notify us if your schedule changes.", category: "Digest U6-U11", starred: false },
+        { id: 235, word: "consecutive", phonetic: "[kənˈsɛkjətɪv]", pos: "adj.", meaning: "連續的", example: "She studied for three consecutive days.", category: "Digest U6-U11", starred: false },
+        { id: 236, word: "voluntary", phonetic: "[ˈvɑlənˌtɛri]", pos: "adj.", meaning: "自願的", example: "Participation in the survey is voluntary.", category: "Digest U6-U11", starred: false },
+        { id: 237, word: "amusing", phonetic: "[əˈmjuzɪŋ]", pos: "adj.", meaning: "有趣的；好笑的", example: "He told an amusing story at dinner.", category: "Digest U6-U11", starred: false },
+        { id: 238, word: "issue", phonetic: "[ˈɪʃu]", pos: "n.", meaning: "問題；議題", example: "We need to address this issue calmly.", category: "Digest U6-U11", starred: false },
+        { id: 239, word: "toll", phonetic: "[tol]", pos: "n.", meaning: "傷亡；損失", example: "Long commutes can take a toll on energy.", category: "Digest U6-U11", starred: false },
+        { id: 240, word: "preventable", phonetic: "[prɪˈvɛntəbəl]", pos: "adj.", meaning: "可預防的", example: "Many accidents are preventable with care.", category: "Digest U6-U11", starred: false },
+        { id: 241, word: "secure", phonetic: "[sɪˈkjʊr]", pos: "adj.", meaning: "安全的；牢固的", example: "Make sure the ladder is secure before climbing.", category: "Digest U6-U11", starred: false },
+        { id: 242, word: "dignity", phonetic: "[ˈdɪɡnəti]", pos: "n.", meaning: "尊嚴；自尊", example: "Everyone deserves to be treated with dignity.", category: "Digest U6-U11", starred: false },
+        { id: 243, word: "economic", phonetic: "[ˌɛkəˈnɑmɪk]", pos: "adj.", meaning: "經濟的", example: "Economic growth affects job opportunities.", category: "Digest U6-U11", starred: false },
+        { id: 244, word: "accessible", phonetic: "[ækˈsɛsəbəl]", pos: "adj.", meaning: "可接近、使用或取得的", example: "The park is easily accessible by bus.", category: "Digest U6-U11", starred: false },
+        { id: 245, word: "urgent", phonetic: "[ˈɝdʒənt]", pos: "adj.", meaning: "緊急的；迫切的", example: "Please reply if this matter is urgent.", category: "Digest U6-U11", starred: false },
 
-    let stats = { days: [], totalSeconds: 0 };
-    try {
-      const savedStats = JSON.parse(getStore("wv_stats") || "null");
-      if (savedStats && Array.isArray(savedStats.days)) {
-        stats = { days: savedStats.days, totalSeconds: Number(savedStats.totalSeconds) || 0 };
+        // Digest U13-U15-2
+        { id: 301, word: "recommend", phonetic: "[ˌrɛkəˈmɛnd]", pos: "v.", meaning: "建議；推薦", example: "I recommend starting with short daily sessions.", category: "Digest U13-U15-2", starred: false },
+        { id: 302, word: "adequate", phonetic: "[ˈædəkwət]", pos: "adj.", meaning: "充足的；足夠的", example: "Make sure you have adequate time to review.", category: "Digest U13-U15-2", starred: false },
+        { id: 303, word: "physical", phonetic: "[ˈfɪzɪkəl]", pos: "adj.", meaning: "身體的；體能的", example: "Regular physical exercise boosts mood.", category: "Digest U13-U15-2", starred: false },
+        { id: 304, word: "hostile", phonetic: "[ˈhɑstl]", pos: "adj.", meaning: "懷有敵意的", example: "The crowd grew less hostile after hearing facts.", category: "Digest U13-U15-2", starred: false },
+        { id: 305, word: "demand", phonetic: "[dɪˈmænd]", pos: "v.", meaning: "要求；需要", example: "This project demands careful planning.", category: "Digest U13-U15-2", starred: false },
+        { id: 306, word: "behavior", phonetic: "[bɪˈhevjɚ]", pos: "n.", meaning: "行為；舉止", example: "Kind behavior builds trust over time.", category: "Digest U13-U15-2", starred: false },
+        { id: 307, word: "exhaustion", phonetic: "[ɪɡˈzɔstʃən]", pos: "n.", meaning: "精疲力竭", example: "She fell asleep from exhaustion.", category: "Digest U13-U15-2", starred: false },
+        { id: 308, word: "strain", phonetic: "[stren]", pos: "n.", meaning: "壓力；負擔", example: "Eye strain happens when staring at screens too long.", category: "Digest U13-U15-2", starred: false },
+        { id: 309, word: "neutral", phonetic: "[ˈnjutrəl]", pos: "adj.", meaning: "中立的", example: "Keep your tone neutral during a debate.", category: "Digest U13-U15-2", starred: false },
+        { id: 310, word: "remedy", phonetic: "[ˈrɛmədi]", pos: "n.", meaning: "療法；藥物", example: "Rest is often the best remedy for fatigue.", category: "Digest U13-U15-2", starred: false },
+        { id: 311, word: "ceremony", phonetic: "[ˈsɛrəˌmoni]", pos: "n.", meaning: "典禮；儀式", example: "The graduation ceremony starts at nine.", category: "Digest U13-U15-2", starred: false },
+        { id: 312, word: "invaluable", phonetic: "[ɪnˈvæljʊəbəl]", pos: "adj.", meaning: "極寶貴的；無價的", example: "Your advice was invaluable to our team.", category: "Digest U13-U15-2", starred: false },
+        { id: 313, word: "status", phonetic: "[ˈstætəs]", pos: "n.", meaning: "地位；身分", example: "Check the delivery status in your account.", category: "Digest U13-U15-2", starred: false },
+        { id: 314, word: "evident", phonetic: "[ˈɛvədənt]", pos: "adj.", meaning: "明顯的", example: "Her improvement was evident in today's test.", category: "Digest U13-U15-2", starred: false },
+        { id: 315, word: "renowned", phonetic: "[rɪˈnaʊnd]", pos: "adj.", meaning: "著名的；享負盛名的", example: "The city is renowned for its street food.", category: "Digest U13-U15-2", starred: false },
+        { id: 316, word: "resident", phonetic: "[ˈrɛzədənt]", pos: "n.", meaning: "居民", example: "Local residents joined the beach cleanup.", category: "Digest U13-U15-2", starred: false },
+        { id: 317, word: "faithfully", phonetic: "[ˈfeθfəli]", pos: "adv.", meaning: "忠實地；如實地", example: "He faithfully recorded his daily notes.", category: "Digest U13-U15-2", starred: false },
+        { id: 318, word: "countless", phonetic: "[ˈkaʊntlɪs]", pos: "adj.", meaning: "無數的", example: "Countless songs tell stories about love.", category: "Digest U13-U15-2", starred: false },
+        { id: 319, word: "substantially", phonetic: "[səbˈstænʃəli]", pos: "adv.", meaning: "大幅度地；相當多地", example: "Reading aloud substantially improved her fluency.", category: "Digest U13-U15-2", starred: false },
+        { id: 320, word: "combat", phonetic: "[ˈkɑmbæt]", pos: "v.", meaning: "對抗；防止", example: "Good habits help combat procrastination.", category: "Digest U13-U15-2", starred: false },
+        { id: 321, word: "supreme", phonetic: "[səˈprim]", pos: "adj.", meaning: "最高的；最優良的", example: "Safety is of supreme importance.", category: "Digest U13-U15-2", starred: false },
+        { id: 322, word: "obtain", phonetic: "[əbˈten]", pos: "v.", meaning: "獲得；取得", example: "You can obtain helpful guides online.", category: "Digest U13-U15-2", starred: false },
+        { id: 323, word: "undergo", phonetic: "[ˌʌndɚˈɡo]", pos: "v.", meaning: "經歷；遭受", example: "The app underwent several updates.", category: "Digest U13-U15-2", starred: false },
+        { id: 324, word: "subject", phonetic: "[səbˈdʒɛkt]", pos: "v.", meaning: "使遭受；使接受", example: "Don't subject yourself to unnecessary stress.", category: "Digest U13-U15-2", starred: false },
+        { id: 325, word: "eliminate", phonetic: "[ɪˈlɪməˌnet]", pos: "v.", meaning: "消除；去除", example: "Removing distractions helps eliminate errors.", category: "Digest U13-U15-2", starred: false },
+        { id: 326, word: "consumer", phonetic: "[kənˈsumɚ]", pos: "n.", meaning: "消費者", example: "Consumers value clear and honest reviews.", category: "Digest U13-U15-2", starred: false },
+        { id: 327, word: "solely", phonetic: "[ˈsolli]", pos: "adv.", meaning: "僅僅；完全", example: "Success doesn't depend solely on luck.", category: "Digest U13-U15-2", starred: false },
+        { id: 328, word: "interruption", phonetic: "[ˌɪntəˈrʌpʃən]", pos: "n.", meaning: "打斷；干擾", example: "Silence notifications to study without interruption.", category: "Digest U13-U15-2", starred: false },
+        { id: 329, word: "unprecedented", phonetic: "[ʌnˈprɛsəˌdɛntəd]", pos: "adj.", meaning: "無先例的；空前的", example: "The shift to remote work was unprecedented.", category: "Digest U13-U15-2", starred: false },
+        { id: 330, word: "blessing", phonetic: "[ˈblɛsɪŋ]", pos: "n.", meaning: "喜事；祝福", example: "Having supportive friends is a blessing.", category: "Digest U13-U15-2", starred: false },
+        { id: 331, word: "nightmare", phonetic: "[ˈnaɪtˌmɛr]", pos: "n.", meaning: "噩夢", example: "Losing unsaved work is a nightmare.", category: "Digest U13-U15-2", starred: false },
+        { id: 332, word: "funeral", phonetic: "[ˈfjunərəl]", pos: "n.", meaning: "葬禮；喪禮", example: "They attended a quiet family funeral.", category: "Digest U13-U15-2", starred: false },
+        { id: 333, word: "resume", phonetic: "[rɪˈzum]", pos: "v.", meaning: "重新開始；繼續", example: "We will resume the lesson after a short break.", category: "Digest U13-U15-2", starred: false },
+        { id: 334, word: "obstacle", phonetic: "[ˈɑbstəkəl]", pos: "n.", meaning: "障礙；阻礙", example: "Language differences can be an obstacle at first.", category: "Digest U13-U15-2", starred: false },
+        { id: 335, word: "mysteriously", phonetic: "[mɪˈstɪrɪəsli]", pos: "adv.", meaning: "神秘地", example: "The missing note mysteriously reappeared.", category: "Digest U13-U15-2", starred: false },
+        { id: 336, word: "penetrate", phonetic: "[ˈpɛnəˌtret]", pos: "v.", meaning: "深深影響；穿透", example: "Morning sunlight penetrated the curtains.", category: "Digest U13-U15-2", starred: false },
+        { id: 337, word: "merge", phonetic: "[mɝdʒ]", pos: "v.", meaning: "（使）組合；（使）合併", example: "The two study groups merged into one.", category: "Digest U13-U15-2", starred: false },
+        { id: 338, word: "institution", phonetic: "[ˌɪnstəˈtjuʃən]", pos: "n.", meaning: "社會機構；組織", example: "She works at a research institution.", category: "Digest U13-U15-2", starred: false },
+        { id: 339, word: "ultimately", phonetic: "[ˈʌltəmətli]", pos: "adv.", meaning: "最終；終究", example: "Consistency ultimately pays off.", category: "Digest U13-U15-2", starred: false },
+        { id: 340, word: "humanity", phonetic: "[hjuˈmænəti]", pos: "n.", meaning: "人類；人性", example: "The story shows warmth and humanity.", category: "Digest U13-U15-2", starred: false },
+        { id: 341, word: "compassionate", phonetic: "[kəmˈpæʃənət]", pos: "adj.", meaning: "有同情心的；慈悲的", example: "A compassionate teacher listens patiently.", category: "Digest U13-U15-2", starred: false },
+        { id: 342, word: "expose", phonetic: "[ɪkˈspoz]", pos: "v.", meaning: "揭露；使暴露", example: "Exposing yourself to English daily builds ear training.", category: "Digest U13-U15-2", starred: false },
+        { id: 343, word: "indulge", phonetic: "[ɪnˈdʌldʒ]", pos: "v.", meaning: "（使）沉溺於；放縱", example: "He indulged in a piece of cake after dinner.", category: "Digest U13-U15-2", starred: false },
+        { id: 344, word: "attachment", phonetic: "[əˈtætʃmənt]", pos: "n.", meaning: "喜愛；依戀", example: "Children often form strong attachments to pets.", category: "Digest U13-U15-2", starred: false },
+        { id: 345, word: "mortality", phonetic: "[mɔrˈtæləti]", pos: "n.", meaning: "死亡；死亡率", example: "Public health programs aim to lower mortality rates.", category: "Digest U13-U15-2", starred: false }
+      ];
+
+      // 安全的 localStorage 存取（無痕或受限模式不會拋錯）
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
       }
-    } catch (e) {}
 
-    let currentCategory = "全部";
-    let currentIndex = 0;
-    let isFlipped = false;
+      function writeStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
 
-    function saveWords() {
-      setStore("wv_words", JSON.stringify(words));
-      updateStatsUI();
-    }
+      function removeStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {
+          // 忽略儲存限制
+        }
+      }
 
-    function saveStats() {
-      setStore("wv_stats", JSON.stringify(stats));
-    }
+      // HTML 跳脫函式，避免 XSS 與排版錯亂
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-    function updateStatsUI() {
-      const dayCount = Math.max(1, stats.days.length);
-      const mins = Math.floor(stats.totalSeconds / 60);
-      const hours = (stats.totalSeconds / 3600).toFixed(1);
-      const el = id => document.getElementById(id);
-      if (el("statDays")) el("statDays").textContent = dayCount;
-      if (el("statTime")) el("statTime").textContent = mins < 60 ? `${mins}m` : `${hours}h`;
-      if (el("bigDays")) el("bigDays")
+      // 應用程式狀態
+      const state = {
+        words: DEFAULT_WORDS.map((item) => ({ ...item })),
+        stats: { days: [], totalSeconds: 0 },
+        currentCategory: "Digest U1-U5-2",
+        currentIndex: 0,
+        isFlipped: false
+      };
+
+      // 載入已儲存字庫與累積統計
+      function initState() {
+        try {
+          const savedVer = readStorage("wv_store_ver");
+          const savedWords = JSON.parse(readStorage("wv_words") || "null");
+          if (savedVer === STORE_VERSION && Array.isArray(savedWords) && savedWords.length > 0) {
+            state.words = savedWords;
+          } else {
+            state.words = DEFAULT_WORDS.map((item) => ({ ...item }));
+            writeStorage("wv_store_ver", STORE_VERSION);
+            writeStorage("wv_words", JSON.stringify(state.words));
+          }
+        } catch (err) {
+          state.words = DEFAULT_WORDS.map((item) => ({ ...item }));
+        }
+
+        try {
+          const savedStats = JSON.parse(readStorage("wv_stats") || "null");
+          if (savedStats && Array.isArray(savedStats.days)) {
+            state.stats = {
+              days: savedStats.days.filter(Boolean),
+              totalSeconds: Math.max(0, Number(savedStats.totalSeconds) || 0)
+            };
+          }
+        } catch (err) {
+          state.stats = { days: [], totalSeconds: 0 };
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        if (!state.stats.days.includes(today)) {
+          state.stats.days.push(today);
+          writeStorage("wv_stats", JSON.stringify(state.stats));
+        }
+      }
+
+      function persistWords() {
+        writeStorage("wv_store_ver", STORE_VERSION);
+        writeStorage("wv_words", JSON.stringify(state.words));
+        renderStats();
+      }
+
+      function persistStats() {
+        writeStorage("wv_stats", JSON.stringify(state.stats));
+      }
+
+      function renderStats() {
+        const dayCount = Math.max(1, state.stats.days.length);
+        const mins = Math.floor(state.stats.totalSeconds / 60);
+        const hours = (state.stats.totalSeconds / 3600).toFixed(1);
+
+        const statDays = document.getElementById("statDays");
+        const statTime = document.getElementById("statTime");
+        const bigDays = document.getElementById("bigDays");
+        const bigHours = document.getElementById("bigHours");
+        const totalWordsStat = document.getElementById("totalWordsStat");
+        const starredWordsStat = document.getElementById("starredWordsStat");
+
+        if (statDays) statDays.textContent = String(dayCount);
+        if (statTime) statTime.textContent = mins < 60 ? `${mins}m` : `${hours}h`;
+        if (bigDays) bigDays.textContent = String(dayCount);
+        if (bigHours) bigHours.textContent = `${hours} 小時`;
+        if (totalWordsStat) totalWordsStat.textContent = String(state.words.length);
+        if (starredWordsStat) starredWordsStat.textContent = String(state.words.filter((w) => w.starred).length);
+      }
+
+      // 詞性對應 Tailwind 顏色樣式
+      function getPosBadgeClass(pos) {
+        const p = String(pos || "").toLowerCase();
+        if (p.includes("adj")) return "bg-orange-100 text-orange-700";
+        if (p.includes("adv")) return "bg-purple-100 text-purple-700";
+        if (p.includes("phr")) return "bg-pink-100 text-pink-700";
+        if (p.startsWith("v")) return "bg-emerald-100 text-emerald-700";
+        if (p.startsWith("n")) return "bg-blue-100 text-blue-700";
+        return "bg-slate-200 text-slate-700";
+      }
+
+      function getFilteredWords() {
+        if (state.currentCategory === "全部") return state.words;
+        if (state.currentCategory === "★ 收藏") return state.words.filter((w) => Boolean(w.starred));
+        return state.words.filter((w) => w.category === state.currentCategory);
+      }
+
+      function renderCategories() {
+        const chipContainer = document.getElementById("categoryChips");
+        if (!chipContainer) return;
+
+        const categories = ["全部", "★ 收藏", ...new Set(state.words.map((w) => w.category || "未分類"))];
+        if (!categories.includes(state.currentCategory)) {
+          state.currentCategory = categories[0] || "全部";
+        }
+
+        chipContainer.innerHTML = categories
+          .map((cat) => {
+            const activeClass =
+              cat === state.currentCategory
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50";
+            return `<button type="button" data-category="${escapeHtml(cat)}" class="chip-btn shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-colors ${activeClass}">${escapeHtml(cat)}</button>`;
+          })
+          .join("");
+      }
+
+      function renderFlashcard() {
+        const list = getFilteredWords();
+        const progressEl = document.getElementById("cardProgress");
+        const posEl = document.getElementById("cardPosBadge");
+        const wordEl = document.getElementById("cardWord");
+        const phoneticEl = document.getElementById("cardPhonetic");
+        const meaningEl = document.getElementById("cardMeaning");
+        const exampleEl = document.getElementById("cardExample");
+        const backEl = document.getElementById("cardBack");
+        const hintEl = document.getElementById("tapHint");
+        const starBtn = document.getElementById("starCardBtn");
+
+        if (!list.length) {
+          if (progressEl) progressEl.textContent = "0 / 0";
+          if (posEl) {
+            posEl.textContent = "提示";
+            posEl.className = "mt-5 px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700";
+          }
+          if (wordEl) wordEl.textContent = "此分類尚無單字";
+          if (phoneticEl) phoneticEl.textContent = "";
+          if (backEl) backEl.classList.add("hidden");
+          if (hintEl) hintEl.classList.add("hidden");
+          if (starBtn) starBtn.textContent = "☆";
+          return;
+        }
+
+        if (state.currentIndex >= list.length) state.currentIndex = 0;
+        if (state.currentIndex < 0) state.currentIndex = list.length - 1;
+
+        const current = list[state.currentIndex];
+        if (progressEl) {
+          progressEl.textContent = `${state.currentIndex + 1} / ${list.length} · ${current.category || "未分類"}`;
+        }
+        if (posEl) {
+          posEl.textContent = current.pos || "word";
+          posEl.className = `mt-5 px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${getPosBadgeClass(current.pos)}`;
+        }
+        if (wordEl) wordEl.textContent = current.word || "";
+        if (phoneticEl) phoneticEl.textContent = current.phonetic || "";
+        if (meaningEl) meaningEl.textContent = current.meaning || "";
+        if (exampleEl) exampleEl.textContent = current.example || "";
+        if (starBtn) starBtn.textContent = current.starred ? "★" : "☆";
+
+        if (backEl) backEl.classList.toggle("hidden", !state.isFlipped);
+        if (hintEl) hintEl.classList.toggle("hidden", state.isFlipped);
+      }
+
+      function speakEnglish(text) {
+        try {
+          if (!text || !("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(String(text));
+          utterance.lang = "en-US";
+          utterance.rate = 0.92;
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          // 忽略部分裝置不支援語音合成時的錯誤
+        }
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-section").forEach((section) => {
+          section.classList.toggle("hidden", section.id !== `sec-${tabName}`);
+        });
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          const isCurrent = btn.getAttribute("data-tab") === tabName;
+          btn.className = isCurrent
+            ? "nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-indigo-600 bg-indigo-50"
+            : "nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-slate-500 hover:bg-slate-50";
+        });
+
+        if (tabName === "list") renderWordList();
+        if (tabName === "stats") renderStats();
+      }
+
+      function renderWordList() {
+        const searchInput = document.getElementById("listSearchInput");
+        const starCheckbox = document.getElementById("onlyStarCheck");
+        const countText = document.getElementById("listCountText");
+        const container = document.getElementById("wordListContainer");
+        if (!container) return;
+
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const onlyStar = Boolean(starCheckbox && starCheckbox.checked);
+
+        const matched = state.words.filter((item) => {
+          if (onlyStar && !item.starred) return false;
+          if (!query) return true;
+          return (
+            String(item.word || "").toLowerCase().includes(query) ||
+            String(item.meaning || "").toLowerCase().includes(query) ||
+            String(item.category || "").toLowerCase().includes(query)
+          );
+        });
+
+        if (countText) {
+          countText.textContent = `顯示 ${matched.length} / 共 ${state.words.length} 個單字`;
+        }
+
+        if (!matched.length) {
+          container.innerHTML = `<div class="py-6 text-center text-sm text-slate-500">找不到符合的單字</div>`;
+          return;
+        }
+
+        container.innerHTML = matched
+          .map((item) => {
+            const safeWord = escapeHtml(item.word);
+            const safePos = escapeHtml(item.pos || "word");
+            const safeCat = escapeHtml(item.category || "");
+            const safeMeaning = escapeHtml(item.meaning || "");
+            const safeExample = item.example
+              ? `<div class="mt-1 text-xs text-slate-500">${escapeHtml(item.example)}</div>`
+              : "";
+
+            return `
+              <div class="py-3 flex items-start justify-between gap-2.5">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-base text-slate-900">${safeWord}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${getPosBadgeClass(item.pos)}">${safePos}</span>
+                    <span class="text-xs text-slate-400">${safeCat}</span>
+                  </div>
+                  <div class="mt-0.5 text-sm font-bold text-indigo-600">${safeMeaning}</div>
+                  ${safeExample}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-action="speak"
+                    data-word="${safeWord}"
+                    class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold"
+                  >
+                     🔊
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${escapeHtml(item.id)}"
+                    class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 text-xs font-bold"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Gemini Interactions API 呼叫（使用 gemini-3.5-flash-lite）
+      function getApiKey() {
+        return (readStorage("wv_gemini_key") || "").trim();
+      }
+
+      function updateApiKeyBanner() {
+        const banner = document.getElementById("apiKeyNotice");
+        if (banner) {
+          banner.classList.toggle("hidden", Boolean(getApiKey()));
+        }
+      }
+
+      function extractInteractionText(payload) {
+        if (!payload || typeof payload !== "object") return "";
+        if (typeof payload.output_text === "string" && payload.output_text.trim()) {
+          return payload.output_text;
+        }
+        if (Array.isArray(payload.outputs)) {
+          for (let i = payload.outputs.length - 1; i >= 0; i--) {
+            const out = payload.outputs[i];
+            if (out && typeof out.text === "string" && out.text.trim()) {
+              return out.text;
+            }
+          }
+        }
+        if (Array.isArray(payload.steps)) {
+          for (let i = payload.steps.length - 1; i >= 0; i--) {
+            const step = payload.steps[i];
+            if (step && step.output && typeof step.output.text === "string") {
+              return step.output.text;
+            }
+            if (step && typeof step.text === "string") {
+              return step.text;
+            }
+          }
+        }
+        return "";
+      }
+
+      async function callGeminiInteractions(inputData) {
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          throw new Error("請先點右上角 ⚙️ 填入 Gemini API Key");
+        }
+
+        const response = await fetch(INTERACTIONS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            model: MODEL_ID,
+            input: inputData
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || data.message || `API 請求失敗（${response.status}）`);
+        }
+
+        return extractInteractionText(data);
+      }
+
+      function parseJsonSafe(rawText) {
+        const text = String(rawText || "").trim();
+        const arrayMatch = text.match(/\[[\s\S]*\]/);
+        if (arrayMatch) {
+          return JSON.parse(arrayMatch[0]);
+        }
+        const objectMatch = text.match(/\{[\s\S]*\}/);
+        if (objectMatch) {
+          return JSON.parse(objectMatch[0]);
+        }
+        return JSON.parse(text);
+      }
+
+      // 圖片壓縮轉 JPEG Base64，降低批次辨識時的記憶體與網路負擔
+      function compressImageFile(file, maxSide = 1280, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("讀取圖片失敗"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("解析圖片內容失敗"));
+            img.onload = () => {
+              let width = img.naturalWidth || img.width;
+              let height = img.naturalHeight || img.height;
+
+              if (width > maxSide || height > maxSide) {
+                if (width >= height) {
+                  height = Math.round((height * maxSide) / width);
+                  width = maxSide;
+                } else {
+                  width = Math.round((width * maxSide) / height);
+                  height = maxSide;
+                }
+              }
+
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) {
+                reject(new Error("瀏覽器不支援畫布壓縮"));
+                return;
+              }
+              ctx.drawImage(img, 0, 0, width, height);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              const base64 = dataUrl.split(",")[1] || "";
+              resolve({ mimeType: "image/jpeg", base64 });
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function appendImportedWords(items, categoryName) {
+        if (!Array.isArray(items)) return 0;
+        let count = 0;
+        items.forEach((entry) => {
+          if (entry && entry.word && entry.meaning) {
+            state.words.unshift({
+              id: Date.now() + Math.random(),
+              word: String(entry.word).trim(),
+              phonetic: String(entry.phonetic || "").trim(),
+              pos: String(entry.pos || "word").trim(),
+              meaning: String(entry.meaning).trim(),
+              example: String(entry.example || "").trim(),
+              category: categoryName,
+              starred: false
+            });
+            count += 1;
+          }
+        });
+        return count;
+      }
+
+      // 事件委派與互動綁定
+      function bindEvents() {
+        // 底部 5 分頁切換（事件委派）
+        const bottomNav = document.getElementById("bottomNav");
+        if (bottomNav) {
+          bottomNav.addEventListener("click", (e) => {
+            const btn = e.target.closest(".nav-btn");
+            if (!btn) return;
+            const tab = btn.getAttribute("data-tab");
+            if (tab) switchTab(tab);
+          });
+        }
+
+        // 分類標籤切換（事件委派）
+        const categoryChips = document.getElementById("categoryChips");
+        if (categoryChips) {
+          categoryChips.addEventListener("click", (e) => {
+            const btn = e.target.closest(".chip-btn");
+            if (!btn) return;
+            const cat = btn.getAttribute("data-category");
+            if (cat) {
+              state.currentCategory = cat;
+              state.currentIndex = 0;
+              state.isFlipped = false;
+              renderCategories();
+              renderFlashcard();
+            }
+          });
+        }
+
+        // 單字卡點擊翻面與按鈕控制
+        const flashcard = document.getElementById("flashcard");
+        if (flashcard) {
+          flashcard.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop-flip='true']")) return;
+            state.isFlipped = !state.isFlipped;
+            renderFlashcard();
+          });
+          flashcard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              state.isFlipped = !state.isFlipped;
+              renderFlashcard();
+            }
+          });
+        }
+
+        document.getElementById("flipCardBtn")?.addEventListener("click", () => {
+          state.isFlipped = !state.isFlipped;
+          renderFlashcard();
+        });
+
+        document.getElementById("prevCardBtn")?.addEventListener("click", () => {
+          state.currentIndex -= 1;
+          state.isFlipped = false;
+          renderFlashcard();
+        });
+
+        document.getElementById("nextCardBtn")?.addEventListener("click", () => {
+          state.currentIndex += 1;
+          state.isFlipped = false;
+          renderFlashcard();
+        });
+
+        document.getElementById("shuffleCardsBtn")?.addEventListener("click", () => {
+          const list = getFilteredWords();
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+          }
+          state.currentIndex = 0;
+          state.isFlipped = false;
+          renderFlashcard();
+        });
+
+        document.getElementById("speakCardBtn")?.addEventListener("click", () => {
+          const list = getFilteredWords();
+          if (list[state.currentIndex]) {
+            speakEnglish(list[state.currentIndex].word);
+          }
+        });
+
+        document.getElementById("starCardBtn")?.addEventListener("click", () => {
+          const list = getFilteredWords();
+          if (list[state.currentIndex]) {
+            list[state.currentIndex].starred = !list[state.currentIndex].starred;
+            persistWords();
+            renderFlashcard();
+          }
+        });
+
+        // 字庫表發音與刪除（事件委派）
+        const wordListContainer = document.getElementById("wordListContainer");
+        if (wordListContainer) {
+          wordListContainer.addEventListener("click", (e) => {
+            const actionBtn = e.target.closest("button[data-action]");
+            if (!actionBtn) return;
+            const action = actionBtn.getAttribute("data-action");
+            if (action === "speak") {
+              speakEnglish(actionBtn.getAttribute("data-word") || "");
+            } else if (action === "delete") {
+              const targetId = String(actionBtn.getAttribute("data-id") || "");
+              state.words = state.words.filter((item) => String(item.id) !== targetId);
+              persistWords();
+              renderCategories();
+              renderWordList();
+              renderFlashcard();
+            }
+          });
+        }
+
+        document.getElementById("listSearchInput")?.addEventListener("input", renderWordList);
+        document.getElementById("onlyStarCheck")?.addEventListener("change", renderWordList);
+
+        // 歌曲解析結果內一鍵收錄生字（事件委派）
+        const songResultArea = document.getElementById("songResultArea");
+        if (songResultArea) {
+          songResultArea.addEventListener("click", (e) => {
+            const addBtn = e.target.closest("button[data-song-vocab='true']");
+            if (!addBtn) return;
+            const word = addBtn.getAttribute("data-word") || "";
+            const pos = addBtn.getAttribute("data-pos") || "word";
+            const meaning = addBtn.getAttribute("data-meaning") || "";
+            const example = addBtn.getAttribute("data-example") || "";
+            const cat = addBtn.getAttribute("data-category") || "歌曲生字";
+            if (!word || !meaning) return;
+
+            state.words.unshift({
+              id: Date.now() + Math.random(),
+              word,
+              phonetic: "",
+              pos,
+              meaning,
+              example,
+              category: cat,
+              starred: false
+            });
+            persistWords();
+            renderCategories();
+            renderFlashcard();
+            addBtn.textContent = "✅ 已收錄";
+            addBtn.disabled = true;
+          });
+        }
+
+        // 設定彈窗控制
+        const settingsModal = document.getElementById("settingsModal");
+        const openSettings = () => {
+          const input = document.getElementById("apiKeyInput");
+          const status = document.getElementById("settingsStatus");
+          if (input) input.value = getApiKey();
+          if (status) status.textContent = "";
+          settingsModal?.classList.remove("hidden");
+        };
+
+        document.getElementById("openSettingsBtn")?.addEventListener("click", openSettings);
+        document.getElementById("noticeSettingsBtn")?.addEventListener("click", openSettings);
+        document.getElementById("closeSettingsBtn")?.addEventListener("click", () => {
+          settingsModal?.classList.add("hidden");
+        });
+        settingsModal?.addEventListener("click", (e) => {
+          if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        });
+
+        document.getElementById("saveApiKeyBtn")?.addEventListener("click", () => {
+          const val = (document.getElementById("apiKeyInput")?.value || "").trim();
+          writeStorage("wv_gemini_key", val);
+          updateApiKeyBanner();
+          const status = document.getElementById("settingsStatus");
+          if (status) status.textContent = val ? "✅ API Key 已儲存！" : "已清空金鑰";
+          window.setTimeout(() => settingsModal?.classList.add("hidden"), 350);
+        });
+
+        document.getElementById("clearApiKeyBtn")?.addEventListener("click", () => {
+          removeStorage("wv_gemini_key");
+          const input = document.getElementById("apiKeyInput");
+          const status = document.getElementById("settingsStatus");
+          if (input) input.value = "";
+          if (status) status.textContent = "已清除 API Key";
+          updateApiKeyBanner();
+        });
+
+        // 字典彈窗控制
+        const dictModal = document.getElementById("dictModal");
+        document.getElementById("openDictBtn")?.addEventListener("click", () => {
+          dictModal?.classList.remove("hidden");
+        });
+        document.getElementById("closeDictBtn")?.addEventListener("click", () => {
+          dictModal?.classList.add("hidden");
+        });
+        dictModal?.addEventListener("click", (e) => {
+          if (e.target === dictModal) dictModal.classList.add("hidden");
+        });
+
+        document.getElementById("dictSearchBtn")?.addEventListener("click", async () => {
+          const query = (document.getElementById("dictQueryInput")?.value || "").trim();
+          const resultBox = document.getElementById("dictResultBox");
+          if (!query || !resultBox) return;
+
+          resultBox.textContent = "查詢中...";
+          try {
+            if (getApiKey()) {
+              const raw = await callGeminiInteractions(
+                `翻譯並解釋「${query}」，請只回傳純 JSON 物件：{"word":"${query}","phonetic":"","pos":"n./v./adj./adv./phr.","meaning":"繁體中文解釋","example":"英文例句"}`
+              );
+              const parsed = parseJsonSafe(raw);
+              resultBox.innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <strong class="text-base text-slate-900">${escapeHtml(parsed.word || query)}</strong>
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold ${getPosBadgeClass(parsed.pos)}">${escapeHtml(parsed.pos || "word")}</span>
+                    <span class="text-xs text-slate-500">${escapeHtml(parsed.phonetic || "")}</span>
+                  </div>
+                  <div class="text-sm font-bold text-indigo-600">${escapeHtml(parsed.meaning || "")}</div>
+                  <div class="text-xs text-slate-600">${escapeHtml(parsed.example || "")}</div>
+                </div>
+              `;
+            } else {
+              const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=en|zh-TW`);
+              const data = await res.json();
+              const translated = data?.responseData?.translatedText || "查無翻譯";
+              resultBox.innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <strong class="text-base text-slate-900">${escapeHtml(query)}</strong>
+                  <div class="text-sm font-bold text-indigo-600">${escapeHtml(translated)}</div>
+                </div>
+              `;
+            }
+          } catch (err) {
+            resultBox.innerHTML = `<span class="text-rose-600 font-semibold">查詢失敗：${escapeHtml(err.message)}</span>`;
+          }
+        });
+
+        // 圖片選取提示與多張批次辨識
+        document.getElementById("imageInput")?.addEventListener("change", (e) => {
+          const files = Array.from(e.target.files || []);
+          const info = document.getElementById("selectedImagesInfo");
+          if (info) {
+            info.textContent = files.length
+              ? `已選取 ${files.length} 張圖片，點選下方按鈕即可逐張辨識`
+              : "尚未選擇圖片";
+          }
+        });
+
+        document.getElementById("ocrBtn")?.addEventListener("click", async () => {
+          const fileInput = document.getElementById("imageInput");
+          const statusEl = document.getElementById("ocrStatus");
+          const catName = (document.getElementById("imgCategoryInput")?.value || "").trim() || "我的拍照單字";
+          const files = Array.from(fileInput?.files || []);
+
+          if (!files.length) {
+            if (statusEl) statusEl.textContent = "請先選擇至少一張圖片";
+            return;
+          }
+
+          let totalAdded = 0;
+          let successImages = 0;
+          const errList = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (statusEl) {
+              statusEl.textContent = `正在辨識第 ${i + 1} / ${files.length} 張圖片（${file.name}）...`;
+            }
+            try {
+              const compressed = await compressImageFile(file);
+              const raw = await callGeminiInteractions([
+                {
+                  type: "text",
+                  text: "請辨識圖片中的所有英文單字與片語，並以繁體中文提供詞性、解釋與簡短例句。請只回傳純 JSON 陣列，格式為 [{\"word\":\"\",\"phonetic\":\"\",\"pos\":\"\",\"meaning\":\"\",\"example\":\"\"}]"
+                },
+                {
+                  type: "image",
+                  data: compressed.base64,
+                  mime_type: compressed.mimeType
+                }
+              ]);
+              const parsedList = parseJsonSafe(raw);
+              const added = appendImportedWords(parsedList, catName);
+              totalAdded += added;
+              successImages += 1;
+            } catch (err) {
+              errList.push(`第 ${i + 1} 張失敗：${err.message}`);
+            }
+          }
+
+          persistWords();
+          renderCategories();
+          renderFlashcard();
+
+          if (statusEl) {
+            statusEl.textContent = errList.length
+              ? `完成 ${successImages}/${files.length} 張，新增 ${totalAdded} 個單字；${errList.join("；")}`
+              : `✅ 已完成 ${successImages} 張圖片辨識，共新增 ${totalAdded} 個單字到「${catName}」`;
+          }
+        });
+
+        // 格式文字匯入（免金鑰）
+        document.getElementById("plainImportBtn")?.addEventListener("click", () => {
+          const rawText = (document.getElementById("bulkTextInput")?.value || "").trim();
+          const catName = (document.getElementById("textCategoryInput")?.value || "").trim() || "自建單字筆記";
+          const statusEl = document.getElementById("textImportStatus");
+          if (!rawText) return;
+
+          let added = 0;
+          rawText
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .forEach((line) => {
+              const parts = line.split(/\s*[-–—:：]\s*/);
+              if (parts.length >= 2) {
+                const word = parts[0].trim();
+                let meaning = parts.slice(1).join(" - ").trim();
+                let pos = "word";
+                const posMatch = meaning.match(/^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|phr\.|prep\.|conj\.)\s*/i);
+                if (posMatch) {
+                  pos = posMatch[1].toLowerCase();
+                  meaning = meaning.slice(posMatch[0].length).trim();
+                }
+                state.words.unshift({
+                  id: Date.now() + Math.random(),
+                  word,
+                  phonetic: "",
+                  pos,
+                  meaning,
+                  example: "",
+                  category: catName,
+                  starred: false
+                });
+                added += 1;
+              }
+            });
+
+          persistWords();
+          renderCategories();
+          renderFlashcard();
+          if (statusEl) {
+            statusEl.textContent = `✅ 已匯入 ${added} 個單字到「${catName}」`;
+          }
+        });
+
+        // AI 文字萃取匯入
+        document.getElementById("aiImportBtn")?.addEventListener("click", async () => {
+          const rawText = (document.getElementById("bulkTextInput")?.value || "").trim();
+          const catName = (document.getElementById("textCategoryInput")?.value || "").trim() || "AI 萃取單字";
+          const statusEl = document.getElementById("textImportStatus");
+          if (!rawText) return;
+
+          try {
+            if (statusEl) statusEl.textContent = "AI 正在整理重點單字...";
+            const raw = await callGeminiInteractions(
+              `請從以下英文內容萃取實用單字與片語，只回傳純 JSON 陣列 [{"word":"","phonetic":"","pos":"n./v./adj./adv./phr.","meaning":"繁體中文","example":"簡短英文例句"}]：${rawText}`
+            );
+            const parsedList = parseJsonSafe(raw);
+            const added = appendImportedWords(parsedList, catName);
+            persistWords();
+            renderCategories();
+            renderFlashcard();
+            if (statusEl) {
+              statusEl.textContent = `✅ AI 已匯入 ${added} 個單字到「${catName}」`;
+            }
+          } catch (err) {
+            if (statusEl) {
+              statusEl.textContent = `❌ ${err.message}`;
+            }
+          }
+        });
+
+        // 歌曲歌詞翻譯、句型與連讀解析
+        document.getElementById("songAnalyzeBtn")?.addEventListener("click", async () => {
+          const title = (document.getElementById("songTitleInput")?.value || "").trim();
+          const lyrics = (document.getElementById("songLyricsInput")?.value || "").trim();
+          const statusEl = document.getElementById("songStatus");
+          const area = document.getElementById("songResultArea");
+          if (!title && !lyrics) return;
+
+          try {
+            if (statusEl) statusEl.textContent = "正在解析逐句翻譯、句型與連讀發音...";
+            const promptText = `請解析這首英文歌曲的逐句繁體中文翻譯、核心句型與唱歌連讀/弱讀發音技巧，並提供 3 到 6 個重點單字/片語。只回傳純 JSON 物件：{"songTitle":"${title || "歌曲學習"}","lines":[{"en":"","zh":"","linkingAndGrammar":""}],"vocab":[{"word":"","pos":"n./v./adj./adv./phr.","meaning":"","example":""}]}。內容：${lyrics || title}`;
+            const raw = await callGeminiInteractions(promptText);
+            const data = parseJsonSafe(raw);
+
+            if (statusEl) statusEl.textContent = "";
+            if (!area) return;
+
+            const songTitle = escapeHtml(data.songTitle || title || "歌曲解析");
+            const songCategory = escapeHtml(`🎵 ${data.songTitle || title || "歌曲生字"}`);
+
+            const linesHtml = (Array.isArray(data.lines) ? data.lines : [])
+              .map((line) => `
+                <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-indigo-600 space-y-1">
+                  <div class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(line.en || "")}</div>
+                  <div class="text-sm text-slate-700">${escapeHtml(line.zh || "")}</div>
+                  <div class="text-xs text-sky-800 bg-sky-100/80 px-2.5 py-1.5 rounded-lg">
+                    🗣️ <strong>連讀與句型：</strong>${escapeHtml(line.linkingAndGrammar || "")}
+                  </div>
+                </div>
+              `)
+              .join("");
+
+            const vocabHtml = Array.isArray(data.vocab) && data.vocab.length
+              ? `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2.5">
+                  <h3 class="text-sm font-extrabold text-slate-900">📌 歌曲重點單字（一鍵收錄）</h3>
+                  <div class="divide-y divide-slate-100">
+                    ${data.vocab
+                      .filter((v) => v && v.word && v.meaning)
+                      .map((v) => `
+                        <div class="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <strong class="text-sm text-slate-900">${escapeHtml(v.word)}</strong>
+                            <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${getPosBadgeClass(v.pos)}">${escapeHtml(v.pos || "word")}</span>
+                            <div class="text-xs font-bold text-indigo-600 mt-0.5">${escapeHtml(v.meaning)}</div>
+                          </div>
+                          <button
+                            type="button"
+                            data-song-vocab="true"
+                            data-word="${escapeHtml(v.word)}"
+                            data-pos="${escapeHtml(v.pos || "word")}"
+                            data-meaning="${escapeHtml(v.meaning)}"
+                            data-example="${escapeHtml(v.example || "")}"
+                            data-category="${songCategory}"
+                            class="min-h-[34px] px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shrink-0"
+                          >
+                            + 收錄
+                          </button>
+                        </div>
+                      `)
+                      .join("")}
+                  </div>
+                </div>
+              `
+              : "";
+
+            area.innerHTML = `
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-base font-extrabold text-slate-900">🎶 ${songTitle}</h3>
+                <div class="space-y-2.5">${linesHtml}</div>
+              </div>
+              ${vocabHtml}
+            `;
+          } catch (err) {
+            if (statusEl) {
+              statusEl.textContent = `❌ ${err.message}`;
+            }
+          }
+        });
+
+        // 匯出備份與還原預設字庫
+        document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
+          const statusEl = document.getElementById("backupStatus");
+          try {
+            const payload = JSON.stringify({ words: state.words, stats: state.stats }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "wordvibe-backup.json";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            if (statusEl) statusEl.textContent = "✅ 已匯出學習備份檔";
+          } catch (err) {
+            if (statusEl) statusEl.textContent = `❌ 匯出失敗：${err.message}`;
+          }
+        });
+
+        document.getElementById("resetDemoBtn")?.addEventListener("click", () => {
+          const statusEl = document.getElementById("backupStatus");
+          state.words = DEFAULT_WORDS.map((item) => ({ ...item }));
+          state.currentCategory = "Digest U1-U5-2";
+          state.currentIndex = 0;
+          state.isFlipped = false;
+          persistWords();
+          renderCategories();
+          renderFlashcard();
+          renderWordList();
+          if (statusEl) statusEl.textContent = "✅ 已還原為 English Digest 預設字庫";
+        });
+      }
+
+      // 啟動初始化
+      try {
+        initState();
+        bindEvents();
+        updateApiKeyBanner();
+        renderCategories();
+        renderFlashcard();
+        renderStats();
+        switchTab("study");
+
+        // 輕量背景計時：分頁可見時每秒累加學習秒數，每 15 秒寫入一次
+        window.setInterval(() => {
+          if (!document.hidden) {
+            state.stats.totalSeconds += 1;
+            if (state.stats.totalSeconds % 15 === 0) {
+              persistStats();
+            }
+            renderStats();
+          }
+        }, 1000);
+      } catch (err) {
+        // 確保極端環境下仍可顯示基本字卡內容
+        const fallbackWord = document.getElementById("cardWord");
+        if (fallbackWord) fallbackWord.textContent = "theory";
+      }
+    })();
+  </script>
+</body>
+</html>
